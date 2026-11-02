@@ -369,7 +369,7 @@ async function checkLearning(page, width) {
         if (title === "Purpose") await capture(page, `learn-${width}`);
     }
     assert.ok(await page.getByRole("button", { name: "Next step", exact: true }).isDisabled());
-    const stages = ["model-to-agent", "anatomy-of-agent", "where-to-run", "agent-loop", "wider-ecosystem"];
+    const stages = ["model-to-agent", "anatomy-of-agent", "where-to-run", "agent-loop", "wider-ecosystem", "share-and-reuse"];
     for (const stage of stages) {
         await page.goto(new URL(`/learn?stage=${stage}`, baseUrl).href, { waitUntil: "networkidle" });
         const complete = page.getByRole("button", { name: "Show complete diagram", exact: true });

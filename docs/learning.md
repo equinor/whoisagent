@@ -39,7 +39,7 @@ Discovery entry.
 
 ## Agent guide
 
-The guide opens at **Demystify** and follows these ten stages. Bookmark any stage with
+The guide opens at **Demystify** and follows these eleven stages. Bookmark any stage with
 `/learn?stage=<id>`; reload and browser Back/Forward preserve navigation. Hidden or unknown IDs
 fall back to the first stage. The product-specific `map-to-foundry` definition is hidden.
 
@@ -53,6 +53,7 @@ fall back to the first stage. The product-specific `map-to-foundry` definition i
 | The agent loop | `agent-loop` | Decide, execute, observe; a final answer can bypass tools. |
 | Same foundation, different setting | `agents-everywhere` | Compare purposes, local/cloud settings and user/schedule/event triggers. |
 | The wider ecosystem | `wider-ecosystem` | MCP tool calls versus A2A delegation. |
+| Share and reuse agents | `share-and-reuse` | Use another agent; share a recipe, a running agent or a tool; read an agent's label before trusting it. |
 | Where should your agent run? | `where-to-run` | Personal runtime, existing product, own service or managed agent platform. |
 | Run and improve | `run-and-improve` | Run, observe, evaluate and improve across versions, not within one turn. |
 
@@ -95,6 +96,11 @@ products and managed runtimes. Offerings can span categories. Sources were check
 Changing category collapses entry details without resetting the lesson. Foundry hosting and managed
 evaluation integration are future directions, not capabilities implemented by the guide.
 
+**Sharing** is written for readers without coding experience. It reveals using another agent, three
+ways to share (each answering what you hand over, where it runs, whose access it uses and who keeps it
+working) and an example agent label using the lab's risk levels. Way selection is independent of
+reveal progress; chapter reentry resets both. A label describes an agent; it does not enforce limits.
+
 ## Authoring and verification
 
 Each topic lives in [Concepts](../src/AgenticLab.Web/Concepts) as a `Concepts/<id>` folder containing:
@@ -114,8 +120,9 @@ explanations are product-agnostic. Put Agentic Lab-specific details in one trail
 `In this application (Agentic Lab)` section. Product topics are the exception.
 
 [AgentLearningJourney](../src/AgenticLab.Web/Learning/AgentLearningJourney.cs) owns stages and topic
-references; [FoundationStory](../src/AgenticLab.Web/Learning/FoundationStory.cs) and
-[HostingStory](../src/AgenticLab.Web/Learning/HostingStory.cs) own illustrative content and reveal
+references; [FoundationStory](../src/AgenticLab.Web/Learning/FoundationStory.cs),
+[HostingStory](../src/AgenticLab.Web/Learning/HostingStory.cs) and
+[SharingStory](../src/AgenticLab.Web/Learning/SharingStory.cs) own illustrative content and reveal
 state. Keep source-review dates aligned with the curated hosting list when rechecking it.
 
 Tests cover stage URLs, navigation, reveal/reset behavior and topic references:

@@ -1,0 +1,65 @@
+@using AgenticLab.Web.Learning
+
+<section class="sharing-lesson" data-diagram="sharing" data-beat="@_story.Beat" aria-label="Using and sharing agents">
+    <div class="reveal-controls" role="group" aria-label="Diagram reveals">
+        <LabButton Label="Previous reveal" Icon="prev" IconOnly="true" Disabled="@(!_story.CanPrevious)" OnClick="() => _story.Move(-1)" />
+        <span class="beat-count">@(_story.Beat + 1) / @SharingStory.Captions.Count</span>
+        <LabButton Label="Next reveal" Icon="next" IconOnly="true" Disabled="@(!_story.CanNext)" OnClick="() => _story.Move(1)" />
+        <LabButton Label="Show complete diagram" Icon="expand" Disabled="@(!_story.CanNext)" OnClick="_story.Complete" />
+        <LabButton Label="Restart" Variant="quiet" Disabled="@(!_story.CanPrevious)" OnClick="_story.Restart" />
+    </div>
+    <p class="caption" role="status" aria-live="polite" aria-atomic="true">@_story.Caption</p>
+
+    <section aria-labelledby="use-title">
+        <h3 id="use-title">Use another agent</h3>
+        <ol class="use-flow">
+            @foreach (var step in SharingStory.UseSteps)
+            {
+                <li><strong>@step.Title</strong><span>@step.Detail</span></li>
+            }
+        </ol>
+        <p class="use-return">Your agent passes the answer on to you. All you need to know about the other agent is what it is good at.</p>
+    </section>
+
+    <section class="lesson-band" hidden="@(_story.Beat < 1)" aria-labelledby="ways-title">
+        <h3 id="ways-title">Three ways to share</h3>
+        <div class="way-picker" role="group" aria-label="Way to share">
+            @foreach (var way in SharingStory.Ways)
+            {
+                <button type="button" aria-pressed="@((_story.Way == way).ToString().ToLowerInvariant())" @onclick="() => _story.SelectWay(way.Id)">@way.Label</button>
+            }
+        </div>
+        <p class="way-summary">@_story.Way.Summary</p>
+        <dl class="share-map">
+            <div data-node="share-handover"><dt>@Question("share-handover")</dt><dd>@_story.Way.Handover</dd></div>
+            <div data-node="share-runs"><dt>@Question("share-runs")</dt><dd>@_story.Way.RunsWhere</dd></div>
+            <div data-node="share-access"><dt>@Question("share-access")</dt><dd>@_story.Way.Access</dd></div>
+            <div data-node="share-upkeep"><dt>@Question("share-upkeep")</dt><dd>@_story.Way.Upkeep</dd></div>
+        </dl>
+        <dl class="way-notes">
+            <div><dt>Everyday example</dt><dd>@_story.Way.Everyday</dd></div>
+            <div><dt>In the lab</dt><dd>@_story.Way.InTheLab</dd></div>
+        </dl>
+    </section>
+
+    <section class="lesson-band" hidden="@(_story.Beat < 2)" aria-labelledby="trust-title">
+        <h3 id="trust-title">Find and trust</h3>
+        <p>Shared agents are easier to find and trust when each one has a label, like the label on a food package.</p>
+        <div class="agent-label">
+            <p class="label-name">Example label: Report reviewer</p>
+            <dl>
+                @foreach (var row in SharingStory.LabelRows)
+                {
+                    <div><dt>@row.Title</dt><dd>@row.Detail</dd></div>
+                }
+            </dl>
+        </div>
+        <p class="constraint">A label describes an agent; it does not limit it. Limits are set where the agent runs. If a field is blank, ask the owner before you rely on the agent.</p>
+    </section>
+</section>
+
+@code {
+    private readonly SharingStory _story = new();
+
+    private static string Question(string nodeId) => AgentLearningJourney.Node(nodeId).Title;
+}

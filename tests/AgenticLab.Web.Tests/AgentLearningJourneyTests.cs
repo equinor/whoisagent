@@ -29,7 +29,7 @@ public sealed class AgentLearningJourneyTests
     public void Stages_PreserveOrderedPermalinks()
     {
         Assert.Equal(
-                ["why-agents", "model-to-agent", "agent-landscape", "inside-the-harness", "anatomy-of-agent", "agent-loop", "agents-everywhere", "wider-ecosystem", "where-to-run", "run-and-improve"],
+                ["why-agents", "model-to-agent", "agent-landscape", "inside-the-harness", "anatomy-of-agent", "agent-loop", "agents-everywhere", "wider-ecosystem", "share-and-reuse", "where-to-run", "run-and-improve"],
             AgentLearningJourney.Stages.Select(stage => stage.Id).ToArray());
     }
 
@@ -185,7 +185,7 @@ public sealed class AgentLearningJourneyTests
     {
         Assert.Equal("run-and-improve", AgentLearningJourney.Move("where-to-run", 1).Id);
         Assert.Equal("where-to-run", AgentLearningJourney.Move("run-and-improve", -1).Id);
-        Assert.Equal(9, AgentLearningJourney.IndexOf("run-and-improve"));
+        Assert.Equal(10, AgentLearningJourney.IndexOf("run-and-improve"));
         Assert.All(AgentLearningJourney.Stages, stage => Assert.False(stage.Hidden));
     }
 
@@ -198,6 +198,7 @@ public sealed class AgentLearningJourneyTests
     [InlineData("anatomy-of-agent", "instructions,available-tools,anatomy-persona,anatomy-selected-tools,anatomy-settings,anatomy-task,anatomy-custom-instructions,anatomy-skills")]
     [InlineData("agent-loop", "loop-context,loop-decision,loop-execute,loop-observe,loop-answer")]
     [InlineData("wider-ecosystem", "connected-agent,mcp-tools,a2a-agent")]
+    [InlineData("share-and-reuse", "share-handover,share-runs,share-access,share-upkeep")]
     [InlineData("where-to-run", "hosting-runtime,hosting-model,hosting-access,hosting-owner")]
     [InlineData("run-and-improve", "lifecycle-run,lifecycle-observe,lifecycle-evaluate,lifecycle-improve")]
     public void Stage_SelectsOnlyItsFocusedNodes(string stageId, string expectedNodeIds)
@@ -215,11 +216,52 @@ public sealed class AgentLearningJourneyTests
     {
         Assert.Equal("wider-ecosystem", AgentLearningJourney.Move("agents-everywhere", 1).Id);
         Assert.Equal("agents-everywhere", AgentLearningJourney.Move("wider-ecosystem", -1).Id);
-        Assert.Equal("where-to-run", AgentLearningJourney.Move("wider-ecosystem", 1).Id);
-        Assert.Equal("wider-ecosystem", AgentLearningJourney.Move("where-to-run", -1).Id);
+        Assert.Equal("share-and-reuse", AgentLearningJourney.Move("wider-ecosystem", 1).Id);
+        Assert.Equal("share-and-reuse", AgentLearningJourney.Move("where-to-run", -1).Id);
         Assert.Equal("run-and-improve", AgentLearningJourney.Move("where-to-run", 1).Id);
         Assert.Equal("/learn?stage=where-to-run", AgentLearningJourney.Href(AgentLearningJourney.Resolve("WHERE-TO-RUN").Id));
         Assert.Null(AgentLearningJourney.Resolve("where-to-run").ActionHref);
+    }
+
+    /// <summary>Sharing follows the connections lesson and keeps its main message that sharing grants no access.</summary>
+    [Fact]
+    public void SharingStage_FollowsEcosystemWithItsMainMessage()
+    {
+        var stage = AgentLearningJourney.Resolve("SHARE-AND-REUSE");
+        Assert.Equal("share-and-reuse", stage.Id);
+        Assert.Equal("wider-ecosystem", AgentLearningJourney.Move(stage.Id, -1).Id);
+        Assert.Equal("where-to-run", AgentLearningJourney.Move(stage.Id, 1).Id);
+        Assert.Contains("never gives it extra access", stage.Takeaway);
+        Assert.Equal("/", stage.ActionHref);
+    }
+
+    /// <summary>Each way to share answers the four questions, and choosing one never changes reveal progress.</summary>
+    [Fact]
+    public void SharingStory_WaysAreIndependentOfReveals()
+    {
+        Assert.Equal(["recipe", "running", "tool"], SharingStory.Ways.Select(way => way.Id).ToArray());
+        Assert.Equal(3, SharingStory.UseSteps.Count);
+        Assert.Contains(SharingStory.LabelRows, row => row.Title == "Risk level");
+        var story = new SharingStory();
+        story.Complete();
+        foreach (var way in SharingStory.Ways)
+        {
+            story.SelectWay(way.Id);
+            Assert.Same(way, story.Way);
+            Assert.All(new[] { way.Label, way.Summary, way.Handover, way.RunsWhere, way.Access, way.Upkeep, way.Everyday, way.InTheLab },
+                value => Assert.False(string.IsNullOrWhiteSpace(value)));
+            Assert.Equal(2, story.Beat);
+        }
+        story.SelectWay("unknown");
+        Assert.Equal("tool", story.Way.Id);
+        story.Restart();
+        Assert.Equal(0, story.Beat);
+        Assert.Equal("tool", story.Way.Id);
+        story.Move(int.MaxValue);
+        Assert.False(story.CanNext);
+        story.Move(int.MinValue);
+        Assert.False(story.CanPrevious);
+        Assert.Equal("recipe", new SharingStory().Way.Id);
     }
 
     /// <summary>Vendor examples have valid category mappings and HTTPS documentation, distinct from runtime choices.</summary>
