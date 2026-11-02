@@ -43,11 +43,17 @@ internal static class ChatEndpoints
     }
 
     // One non-interactive turn against a built-in or workspace-defined agent.
-    private static async Task<IResult> ChatAsync(ChatRequest request, AgentCatalog catalog, WorkspaceAgentResolver workspaceAgents, ConversationStore conversations, SkillLoader skills, InstructionLoader instructions, VendorHarnessCatalog vendors, CancellationToken cancellationToken)
+    private static async Task<IResult> ChatAsync(ChatRequest request, AgentCatalog catalog, WorkspaceAgentResolver workspaceAgents, WorkspaceOptions workspaceOptions, ConversationStore conversations, SkillLoader skills, InstructionLoader instructions, VendorHarnessCatalog vendors, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.Message))
         {
             return Results.BadRequest("Message must not be empty.");
+        }
+
+        // Without workspace features a supplied path is ignored, so no workspace scope or agent file can open.
+        if (!workspaceOptions.Enabled)
+        {
+            request = request with { Workspace = null };
         }
 
         // When a brand/vendor is selected, its harness replaces the shared harness for this run.

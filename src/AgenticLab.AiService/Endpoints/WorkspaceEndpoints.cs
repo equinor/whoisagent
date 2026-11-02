@@ -5,6 +5,12 @@ internal static class WorkspaceEndpoints
 {
     public static IEndpointRouteBuilder MapWorkspaceEndpoints(this IEndpointRouteBuilder app)
     {
+        // These routes read caller-supplied server paths, so they do not exist without workspace features.
+        if (!app.ServiceProvider.GetRequiredService<WorkspaceOptions>().Enabled)
+        {
+            return app;
+        }
+
         // Lists the skills discovered in a given workspace (names + descriptions) so a client can show the
         // skill catalogue before a run starts. Returns an empty list when the path is missing/invalid or the
         // workspace declares no skills.
