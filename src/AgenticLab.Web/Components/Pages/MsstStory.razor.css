@@ -1,0 +1,192 @@
+.story-page {
+    --msst-ink: #172f39;
+    --msst-muted: #526a72;
+    --msst-line: var(--lab-border);
+    --msst-accent: #267c78;
+    --msst-oil: #b07a2a;
+    --msst-oil-fill: #f1d9a6;
+    --msst-oil-dot: #6b4413;
+    --msst-gas: #5b9bb5;
+    --msst-gas-fill: #eef4f7;
+    --msst-key: #a56d1a;
+    --msst-spot: #d9480f;
+    --msst-tick: .12s linear;
+    --story-ink: var(--msst-ink);
+    --story-muted: var(--msst-muted);
+    --story-line: var(--msst-line);
+    --story-accent: var(--msst-accent);
+    --story-accent-soft: #eef7f4;
+    --story-spot: var(--msst-spot);
+    --story-key: var(--msst-key);
+    --story-key-fill: #fbf2df;
+    min-height: 100vh;
+    background: var(--lab-page);
+    color: var(--msst-ink);
+    font-family: var(--lab-font-sans);
+}
+.story-page, .story-page * { box-sizing: border-box; }
+.story-main { max-width: 1320px; margin: 0 auto; padding: 36px clamp(20px, 5vw, 72px) 60px; }
+
+.intro { max-width: 860px; margin-bottom: 24px; }
+.eyebrow { margin: 0 0 8px; color: var(--msst-accent); font: 500 11px/1.5 var(--lab-font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.intro h2 { margin: 0 0 14px; font: 400 clamp(32px, 4.5vw, 50px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+.lede { max-width: 72ch; margin: 0 0 12px; color: var(--msst-muted); font-size: 16px; line-height: 1.7; }
+.links { margin: 0; color: var(--msst-muted); font-size: 13px; }
+.links a, .model-note a { color: var(--msst-accent); text-underline-offset: 3px; }
+.links a:focus-visible, .model-note a:focus-visible { outline: var(--lab-focus-ring); outline-offset: var(--lab-focus-offset); }
+
+.story { border: 1px solid var(--msst-line); border-radius: var(--lab-radius-md); background: var(--lab-surface); overflow: hidden; }
+.honesty-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 14px 20px; list-style: none; border-bottom: 1px solid var(--msst-line); background: var(--lab-surface-muted); }
+.honesty-tags li { padding: 3px 9px; border: 1px solid var(--msst-line); border-radius: 999px; color: var(--msst-muted); font: 11px var(--lab-font-mono); }
+
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--lab-font-mono); }
+
+/* Field train: well → separator 1 → separator 2 → stock tank. The stop the lab cell copies is highlighted. */
+.field { max-width: 900px; margin: 10px auto 0; padding: 0 16px; }
+.ground { stroke: #b9a98a; stroke-width: 2; }
+.well { fill: #c9d3d0; stroke: #5f7772; stroke-width: 1.2; }
+.well.active, .vessel.active { stroke: var(--msst-accent); stroke-width: 2.5; }
+.vessel { fill: #eef3f1; stroke: #8ea19c; stroke-width: 1.5; }
+.vessel.active { fill: #e3f1ee; }
+.mini-oil { fill: var(--msst-oil-fill); }
+.flow-line { fill: none; stroke: var(--msst-oil); stroke-width: 2.5; }
+.flow-line.active { stroke-dasharray: 6 4; animation: flow 1s linear infinite; }
+.flow-head, .gas-head { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.flow-head { stroke: var(--msst-oil); }
+.gas-line { fill: none; stroke: var(--msst-gas); stroke-width: 2; }
+.gas-line.active { stroke-dasharray: 4 3; animation: flow .8s linear infinite; }
+.gas-head { stroke: var(--msst-gas); }
+.gas-text { fill: #3f7d96; }
+.stop-name { fill: var(--msst-muted); font-size: 10px; }
+.stop-name.active { fill: var(--msst-accent); font-weight: 600; }
+.now { fill: var(--msst-accent); font-size: 9px; font-weight: 600; letter-spacing: .08em; }
+.note { fill: var(--msst-ink); font-size: 10px; }
+
+.story-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); border-top: 1px solid var(--msst-line); margin-top: 10px; }
+figure { margin: 0; min-width: 0; }
+.cell-figure { padding: 14px 18px; border-right: 1px solid var(--msst-line); background: linear-gradient(180deg, #f8faf8, var(--lab-surface)); }
+.cell { max-width: 680px; margin: 0 auto; }
+
+.label { fill: var(--msst-muted); font-size: 10px; letter-spacing: .06em; }
+.fine { fill: var(--msst-muted); font-size: 9px; }
+.reading { fill: var(--msst-ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.reading.small { font-size: 12px; }
+.emphasis, .emphasis-text { fill: var(--msst-key); font-weight: 600; }
+.emphasis-text { font-size: 11px; }
+.gauge-face { fill: var(--lab-surface); stroke: #8ea19c; stroke-width: 2; }
+.gauge-tick { stroke: #5f7772; stroke-width: 2; }
+.gauge-number { fill: var(--msst-muted); font-size: 8.5px; }
+.needle { transition: transform var(--msst-tick); }
+.needle line { stroke: #b0412e; stroke-width: 3; stroke-linecap: round; }
+.needle-hub { fill: #425d5c; }
+.thermo-tube { fill: var(--lab-surface); stroke: #8ea19c; }
+.thermo-fill, .thermo-bulb { fill: #c8553d; }
+.thermo-fill { transition: y var(--msst-tick), height var(--msst-tick); }
+.bar-track { fill: var(--lab-surface-muted); stroke: var(--msst-line); }
+.bar-oil { fill: var(--msst-oil-fill); stroke: var(--msst-oil); stroke-width: .8; }
+.bar-gas { fill: var(--msst-gas); }
+.bar-bottle { fill: var(--msst-gas-fill); stroke: var(--msst-gas); stroke-width: .8; stroke-dasharray: 2 2; }
+.bar-gas, .bar-bottle { transition: x var(--msst-tick), width var(--msst-tick); }
+
+/* Cell: oil below, settled free gas above, with the piston and its outlet valve on top. */
+.cell-wall { fill: url(#msst-story-glass); stroke: #8ea19c; stroke-width: 2; }
+.gas-cap { fill: var(--msst-gas-fill); }
+.oil { fill: var(--msst-oil-fill); }
+.meniscus { fill: var(--msst-oil); }
+.meniscus.hidden { opacity: 0; }
+/* Gas, oil, meniscus and piston share one timing so the free surface never leads the fluid. */
+.gas-cap, .oil, .meniscus { transition: y var(--msst-tick), height var(--msst-tick); }
+.piston { transition: transform var(--msst-tick); }
+.piston-head { fill: #758b88; stroke: #425d5c; stroke-width: 1.5; }
+.piston-rod { fill: none; stroke: #829490; stroke-width: 5; stroke-linecap: round; }
+.pipe { stroke: #5f7772; stroke-width: 3; }
+.valve { fill: var(--lab-surface); stroke: #5f7772; stroke-width: 2; }
+.valve.open { stroke: var(--msst-gas); }
+.valve-handle { stroke: #425d5c; stroke-width: 3; stroke-linecap: round; }
+.vb-line { stroke: #6e837c; stroke-width: 1.2; stroke-dasharray: 5 5; }
+.tank-line { stroke: var(--msst-key); stroke-width: 1.2; stroke-dasharray: 2 4; }
+.phase-label { font-size: 10px; letter-spacing: .08em; }
+.gas-label { fill: #3f7d96; }
+.oil-label { fill: var(--msst-oil-dot); }
+.ruler path { fill: none; stroke: var(--msst-key); stroke-width: 1.5; }
+.motion-cue path { fill: none; stroke: var(--msst-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hose { fill: none; stroke: #9aa9a5; stroke-width: 4; stroke-linecap: round; }
+.hose.flowing { stroke: var(--msst-gas); stroke-dasharray: 7 5; animation: flow .8s linear infinite; }
+.gas-bottle { fill: #f7faf9; stroke: #8ea19c; stroke-width: 2; }
+.bottle-group.current .gas-bottle { stroke: var(--msst-gas); }
+.bottle-fill { fill: var(--msst-gas-fill); stroke: var(--msst-gas); stroke-width: .8; transition: y var(--msst-tick), height var(--msst-tick); }
+.lab-check rect { fill: var(--lab-surface); stroke: var(--msst-line); }
+
+.bubble-ring { fill: rgba(255, 255, 255, .55); stroke: var(--msst-gas); stroke-width: 1.4; }
+.bubbles circle { transition: transform var(--msst-tick), opacity var(--msst-tick); }
+.molecules circle { transition: transform var(--msst-tick); }
+.oil-dot { fill: var(--msst-oil-dot); }
+.gas-dot { fill: var(--msst-gas); stroke: #3f7d96; stroke-width: .5; }
+
+.key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--msst-muted); font-size: 11px; }
+.key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; border: 1px solid; }
+.key-oil::before { background: var(--msst-oil-fill); border-color: var(--msst-oil) !important; }
+.key-gas::before { background: var(--msst-gas-fill); border-color: var(--msst-gas) !important; }
+.key-bubble::before { border-radius: 50%; background: #fff; border-color: var(--msst-gas) !important; }
+.key-oil-dot::before { border-radius: 50%; background: var(--msst-oil-dot); border-color: var(--msst-oil-dot) !important; width: 6px !important; height: 6px !important; }
+.key-gas-dot::before { border-radius: 50%; background: var(--msst-gas); border-color: #3f7d96 !important; width: 5px !important; height: 5px !important; }
+.key-vb::before { width: 14px !important; height: 0 !important; border: 0 !important; border-top: 1.5px dashed #6e837c !important; }
+
+.side { display: flex; flex-direction: column; min-width: 0; }
+.graph-figure { margin: 12px; padding: 12px 10px; border: 2px solid transparent; border-radius: var(--lab-radius-md); transition: border-color .3s ease, background-color .3s ease; }
+.graph-figure.focus { border-color: var(--msst-spot); border-style: dashed; background: #fff8f3; }
+.graph-figure figcaption { margin-bottom: 6px; color: var(--msst-muted); font: 10px var(--lab-font-mono); text-transform: uppercase; }
+.graph .grid { stroke: var(--msst-line); }
+.graph .axis { fill: none; stroke: #82938e; stroke-width: 1.2; }
+.graph .tick, .graph .axis-label { fill: var(--msst-muted); font-size: 9px; }
+.graph .tick.faint { opacity: .75; font-size: 8px; }
+.graph .emphasis-tick { fill: var(--msst-key); font-weight: 600; }
+/* Stops are separate equilibrium states: a dotted connector, not a measured curve between them. */
+.graph .connector { fill: none; stroke: var(--msst-accent); stroke-width: 1.5; stroke-dasharray: 3 4; stroke-linejoin: round; }
+.graph .point { fill: var(--msst-accent); }
+.graph .bo-bracket { stroke: var(--msst-key); stroke-width: 2; }
+.graph .bo-guide { stroke: var(--msst-key); stroke-width: 1; stroke-dasharray: 2 4; }
+.graph .live circle { fill: none; stroke: var(--msst-ink); stroke-width: 2; stroke-dasharray: 3 3; }
+
+/* The highlight: one dashed box around the part the current step talks about. */
+.spotlight { fill: none; stroke: var(--msst-spot); stroke-width: 2.5; stroke-dasharray: 8 5; pointer-events: none;
+    transition: x .4s ease, y .4s ease, width .4s ease, height .4s ease; animation: march 1.2s linear infinite; }
+
+@keyframes march { to { stroke-dashoffset: -26; } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.readings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 16px 20px; border-top: 1px solid var(--msst-line); }
+.readings > div + div { padding-left: 14px; border-left: 1px solid var(--msst-line); }
+.readings dt { margin-bottom: 4px; color: var(--msst-muted); font-size: 11px; }
+.readings dd { margin: 0; font: 17px var(--lab-font-mono); font-variant-numeric: tabular-nums; }
+.readings dd small { color: var(--msst-muted); font: 11px var(--lab-font-sans); }
+
+.glossary { margin: 34px 0 0; }
+.glossary h3 { margin: 0 0 14px; font: 400 24px Georgia, serif; }
+.glossary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; margin: 0; }
+.glossary dt { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.glossary dd { margin: 0; color: var(--msst-muted); font-size: 13px; line-height: 1.6; }
+.model-note { margin-top: 30px; color: var(--msst-muted); font-size: 12px; line-height: 1.7; }
+.model-note strong { color: var(--msst-ink); }
+
+@media (max-width: 960px) {
+    .story-grid { grid-template-columns: 1fr; }
+    .cell-figure { border-right: 0; border-bottom: 1px solid var(--msst-line); }
+    .readings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .readings > div:nth-child(4) { padding-left: 0; border-left: 0; }
+    .glossary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .story-main { padding: 24px 14px 40px; }
+    .cell-figure, .readings { padding-inline: 12px; }
+    .readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .readings > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .readings > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--msst-line); }
+    .glossary dl { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .story-page { --msst-tick: 0s; }
+    .flow-line.active, .gas-line.active, .spotlight, .hose.flowing { animation: none; }
+    .spotlight, .graph-figure { transition: none; }
+}

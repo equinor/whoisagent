@@ -186,6 +186,7 @@ The detailed design notes live under [docs/](docs) — read the page for the are
 | [docs/examples.md](docs/examples.md) | Reusable module interfaces, per-host registration, ownership rules, UI lifecycle and community example catalogue. |
 | [docs/execution-explorer.md](docs/execution-explorer.md) | The Execution dock (replay of a captured run, bounded archives, resource baseline), chat execution breakpoints and streaming/control API. |
 | [docs/learning.md](docs/learning.md) | The in-app Learn panel (concept content) and the standalone guided `/learn` journey. |
+| [docs/cce-demo.md](docs/cce-demo.md) | The Web-only PVT collection at `/pvt`: CCE, CVD, DLE, multi-stage separator and swelling teaching experiments; `/cce-demo` is preserved. |
 | [docs/workspace.md](docs/workspace.md) | Workspace skills, custom instructions, workspace-defined agents (YAML + markdown conventions, tool aliases) and the workspace-scoped file/terminal tools. |
 | [docs/protocols.md](docs/protocols.md) | The MCP server, the A2A server and the observable discovery process + Discovery page. |
 | [README.md](README.md) | Purpose, prerequisites, local startup, contribution steps and documentation index. |
@@ -196,6 +197,11 @@ The detailed design notes live under [docs/](docs) — read the page for the are
 ## Build and Run
 
 - Build: `dotnet build AgenticLab.slnx`
+- Optional PVT 3D static assets: `npm install --prefix tools/cce-3d` copies pinned Three.js and its
+  MIT license into Web's local `wwwroot/vendor/three` before build/publish. CCE and the four
+  stepwise experiments use the local runtime and retain their 2D illustrations if 3D is unavailable;
+  normal .NET builds do not run npm. `PvtCellView` projects step state into a shared conceptual
+  cell, independently of experiment control and observation state.
 - Run everything (launches the Aspire dashboard): `dotnet run --project src/AgenticLab.AppHost`
 - Docker: `docker compose up --build -d` builds the four Dockerfile service targets. Configure
   provider environment variables in that shell; Compose does not load AppHost user-secrets.

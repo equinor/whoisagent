@@ -1,0 +1,35 @@
+.tour-card {
+    display: flex; flex-direction: column; gap: 12px; padding: 20px 22px;
+    border-bottom: 1px solid var(--story-line, var(--lab-border)); color: var(--story-ink, inherit);
+}
+.eyebrow { margin: 0; color: var(--story-muted, inherit); font: 500 10px/1.5 var(--lab-font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.scene-title { margin: 0; font: 400 21px/1.25 Georgia, serif; }
+.tour-text { min-height: 6.6em; }
+.step-text { margin: 0; font-size: 18px; line-height: 1.55; animation: step-in .35s ease-out; }
+.key-label { margin: 0 0 6px; color: var(--story-key, #a56d1a); font: 600 11px var(--lab-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.tour-card.key-idea .tour-text {
+    padding: 12px 14px; border-left: 4px solid var(--story-key, #a56d1a); border-radius: var(--lab-radius-sm);
+    background: var(--story-key-fill, #fbf2df);
+}
+.tour-card.key-idea .step-text { font-weight: 600; }
+.look-at { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--story-spot, #d9480f); font-size: 13px; font-weight: 600; }
+.look-swatch { width: 18px; height: 12px; border: 2px dashed var(--story-spot, #d9480f); border-radius: 3px; }
+.moving-note { margin: 0; color: var(--story-muted, inherit); font-size: 13px; font-style: italic; }
+.tour-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.tour-nav ::deep .lab-button { min-height: 46px; min-width: 112px; padding-inline: 18px; font-size: 15px; justify-content: center; }
+.step-count { color: var(--story-muted, inherit); font: 12px var(--lab-font-mono); white-space: nowrap; }
+.tour-extras { display: flex; flex-wrap: wrap; gap: 6px; }
+.science-note { padding: 12px; border: 1px solid var(--story-line, var(--lab-border)); border-radius: var(--lab-radius-sm); background: var(--lab-surface-muted); }
+.science-note p { margin: 0; }
+.science-note p:last-child { color: var(--story-muted, inherit); font-size: 13px; line-height: 1.6; }
+.motion-note { margin: 0; color: var(--story-muted, inherit); font-size: 12px; }
+
+@keyframes step-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 600px) {
+    .tour-card { padding-inline: 12px; }
+    .tour-nav ::deep .lab-button { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .step-text { animation: none; }
+}

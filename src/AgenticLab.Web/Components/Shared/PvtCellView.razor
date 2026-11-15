@@ -1,0 +1,128 @@
+@implements IAsyncDisposable
+@using Microsoft.JSInterop
+
+<div class="stage" hidden="@(!_ready)">
+    <div class="stage-label">ILLUSTRATIVE CELL <span>·</span> @TransferLabel</div>
+    <div class="scene" @ref="_host" role="img" aria-label="@Description"></div>
+    <div class="legend" aria-hidden="true">
+        <span class="liquid">Liquid</span><span class="gas">Gas</span><span class="reference">Vref</span>
+    </div>
+</div>
+<div class="view-controls" hidden="@(!_ready)" role="group" aria-label="Rotate the 3D cell">
+    <button type="button" @onclick="() => RotateAsync(-1)" aria-label="Rotate cell left">←</button>
+    <button type="button" @onclick="() => RotateAsync(1)" aria-label="Rotate cell right">→</button>
+    <button type="button" @onclick="ResetViewAsync">Reset view</button>
+    <span>Drag to rotate on desktop</span>
+</div>
+@if (_error is not null)
+{
+    <p class="error" role="status">@_error</p>
+}
+<div hidden="@_ready">@ChildContent</div>
+
+@code {
+    /// <summary>Relative volume of the sample in the cell.</summary>
+    [Parameter] public double CellVolume { get; set; }
+    /// <summary>Relative liquid volume within the sample.</summary>
+    [Parameter] public double LiquidVolume { get; set; }
+    /// <summary>Current experiment operation.</summary>
+    [Parameter, EditorRequired] public string Operation { get; set; } = "";
+    /// <summary>Accessible description of the current experiment state.</summary>
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    /// <summary>Label for the current transfer direction.</summary>
+    [Parameter, EditorRequired] public string TransferLabel { get; set; } = "";
+    /// <summary>The independently usable 2D fallback.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private ILogger<PvtCellView> Logger { get; set; } = default!;
+
+    private ElementReference _host;
+    private IJSObjectReference? _module;
+    private bool _ready;
+    private string? _error;
+    private CellState? _renderedState;
+    private CellState State => new(CellVolume, LiquidVolume, Operation);
+
+    private sealed record CellState(double CellVolume, double LiquidVolume, string Operation);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/cce-cell.js");
+                var state = State;
+                await _module.InvokeVoidAsync("createExperimentCell", _host, state);
+                _renderedState = state;
+                _ready = true;
+            }
+            catch (JSException exception)
+            {
+                ShowError(exception);
+            }
+            StateHasChanged();
+        }
+        else if (_ready && State != _renderedState)
+        {
+            try
+            {
+                var state = State;
+                await _module!.InvokeVoidAsync("setExperimentState", _host, state);
+                _renderedState = state;
+                if (State != state)
+                    StateHasChanged();
+            }
+            catch (JSException exception)
+            {
+                ShowError(exception);
+                StateHasChanged();
+            }
+        }
+    }
+
+    private Task RotateAsync(int direction) => UpdateViewAsync("rotateCell", direction);
+    private Task ResetViewAsync() => UpdateViewAsync("resetView");
+
+    private async Task UpdateViewAsync(string method, params object?[] arguments)
+    {
+        if (!_ready || _module is null)
+            return;
+        try
+        {
+            await _module.InvokeVoidAsync(method, [_host, .. arguments]);
+        }
+        catch (JSException exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    private void ShowError(JSException exception)
+    {
+        Logger.LogWarning(exception, "Could not render the PVT experiment 3D view");
+        _ready = false;
+        _error = "3D view unavailable. Showing the 2D illustration instead. Check that the Three.js assets are installed and WebGL is enabled; reload to retry.";
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (_module is null)
+            return;
+        try
+        {
+            await _module.InvokeVoidAsync("disposeCell", _host);
+            await _module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser has already disconnected.
+        }
+        catch (JSException exception)
+        {
+            Logger.LogWarning(exception, "Could not dispose the PVT experiment 3D view");
+        }
+    }
+}

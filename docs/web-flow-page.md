@@ -184,10 +184,17 @@ run. See [replay behavior and retention](execution-explorer.md#execution-panel).
 These optional panels are teaching aids, **not captured model internals**:
 
 - **Inference** illustrates tokenization and answer generation, with an approximate character-based
-  token count and fabricated candidate probabilities.
+  token count and fabricated candidate probabilities. Each token's popover lists the chosen token
+  (always the most likely), distinct alternatives and a **rest of vocabulary** share, which is never
+  zero, as under softmax. The generation reveal is time-compressed to about 1–2 s whatever the answer
+  length. Real decoding spends roughly similar time on every token.
 - **Embeddings** shows deterministic fake vectors and a two-dimensional map, not semantic embeddings
   returned by the configured model service.
 - **Neural network** illustrates a forward pass and token choice, not the model's weights or architecture.
+  It predicts each generated token from the token before it: the prompt's last token for the first
+  step, then the previously generated token. The input is never the token being predicted. A real
+  transformer attends to the whole context; the panel shows only the latest token's vector. One
+  signal sweep completes per 1.1 s decode step.
 
 Tokenization and simulated embeddings are computed lazily when their views are requested, not as
 part of every ordinary chat, context or execution update. Their caches refresh with captured state.

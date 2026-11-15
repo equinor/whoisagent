@@ -54,7 +54,23 @@ internal static class NetworkSimulation
         return v;
     }
 
-    /// <summary>An input vector derived deterministically from the current decode token, so the layer changes each step.</summary>
+    /// <summary>
+    /// The token fed into the network to predict generated token <paramref name="step"/>: the previously
+    /// generated token, or the prompt's last token at step 0. A token is never its own input — the model
+    /// predicts it from the context before it. (A real transformer attends to the whole context; this
+    /// panel shows only the most recent token's vector.)
+    /// </summary>
+    public static string? InputTokenForStep(IReadOnlyList<SimToken> generated, IReadOnlyList<SimToken> prompt, int step)
+    {
+        if (step > 0 && step <= generated.Count)
+        {
+            return generated[step - 1].Text;
+        }
+
+        return step == 0 && prompt.Count > 0 ? prompt[^1].Text : null;
+    }
+
+    /// <summary>An input vector derived deterministically from a token's text, so the layer changes each step.</summary>
     public static double[] LiveInputVector(string tokenText)
     {
         var dims = LayerSizes[0];

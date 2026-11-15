@@ -31,9 +31,10 @@
         // isn't permanently parked on the first node; the picked candidate is rank 0.
         var slots = ordered is not null ? OutputSlots(cur!.Text, LayerSizes[^1], ordered.Count) : null;
         var pickedRank = 0;
-        // The input layer's values: the pinned token's real vector if one is pinned, otherwise a vector
-        // derived from the *current decode token* so the input layer changes on every step (stays live).
-        var inputVec = BuildInputVector(cur);
+        // Causal input: the token *before* the one being predicted (the prompt's last token at step 0),
+        // unless a token is pinned. Feeding the predicted token in would let the network see its answer.
+        var inputToken = decoding ? InputTokenForStep(Gen, Prompt, step) : null;
+        var inputVec = BuildInputVector(inputToken);
 
         <div class="net-stage">
             <div class="net-stage-head">
@@ -88,9 +89,9 @@
                 {
                     <div class="net-nn-note">input layer = <b>@selNote.Text.Trim()</b>'s @Emb.Dimensions numbers (node size &amp; colour = each value)</div>
                 }
-                else if (cur is { } curNote)
+                else if (inputToken is not null && cur is { } curNote)
                 {
-                    <div class="net-nn-note">input layer = the current token <b>@Display(curNote.Text)</b>'s vector — it changes each step. Pin a token in <b>Embeddings</b> or <b>Inference</b> to inspect one.</div>
+                    <div class="net-nn-note">input layer = the previous token <b>@Display(inputToken)</b>'s vector, used to predict <b>@Display(curNote.Text)</b>. A real transformer attends to the whole context, not just one token. Pin a token in <b>Embeddings</b> or <b>Inference</b> to inspect one.</div>
                 }
                 else
                 {

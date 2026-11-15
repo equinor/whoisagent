@@ -1,7 +1,8 @@
 # Browser checks
 
 The Blazor browser tools live outside the solution. Neither adds npm work to a normal .NET build.
-`web-smoke.mjs` checks presentation/navigation without model calls; `flow-loadtest.mjs` sends real chat
+`web-smoke.mjs` checks presentation/navigation without model calls; `science-visual-check.mjs` checks
+the PVT teaching animations against their models; `flow-loadtest.mjs` sends real chat
 requests and measures concurrent browser sessions.
 
 ## Setup
@@ -76,6 +77,51 @@ state and replay contracts without credentials:
 ```sh
 dotnet test tests/AgenticLab.Web.Tests/AgenticLab.Web.Tests.csproj
 ```
+
+## Science visual check
+
+`science-visual-check.mjs` checks the PVT teaching pages against their models. It needs only the Web
+app and makes no model or AiService calls. The simplest way to run it is the wrapper script:
+
+```sh
+bash tools/science-visual-check.sh
+```
+
+The script does the following:
+
+- Installs Playwright and Chromium into the repository's git-ignored `.tmp/` folder.
+- Starts the Web app on `http://127.0.0.1:5186`, unless `AGENTICLAB_URL` already points to a running
+  instance.
+- Runs the check, then stops Web and deletes `.tmp/`.
+
+To keep the screenshots for review, set `AGENTICLAB_KEEP_TMP=1`; they are left in
+`.tmp/science-check/screenshots`. To run the check manually against an existing Playwright install:
+
+```sh
+AGENTICLAB_URL=http://127.0.0.1:5186 \
+NODE_PATH=/tmp/agentic-lab-loadtest/node_modules \
+node tools/science-visual-check.mjs
+```
+
+On `/cce-demo` it blocks the 3D module, which forces the 2D schematic, at 1440 px and 390 px widths.
+At 5,000, 4,000, 3,000, 2,990, 2,000 and 1,000 psi it asserts that:
+
+- the piston rests on the fluid,
+- the column height is proportional to V/Vb,
+- volume grows as pressure falls,
+- free gas, bubbles and oil below the Vb mark appear only below the bubble point,
+- single-phase expansion stays near 2.5 %,
+- the page does not overflow horizontally.
+
+It then loads the 3D cell, when WebGL and the Three.js assets are available, and captures it at four
+pressures.
+
+On `/pvt/{cvd,dle,separator,swelling}` it steps through every operation, with and without reduced
+motion, and checks that the meniscus sits on the liquid surface once transitions settle.
+
+Screenshots go to `agentic-lab-science-check` in the system temporary directory, or to
+`AGENTICLAB_SCREENSHOTS`. Review them for anything the assertions cannot judge, such as the knee
+shape and whether the labels are readable.
 
 ## Load test
 

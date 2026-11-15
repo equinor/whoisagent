@@ -1,0 +1,78 @@
+@* The guided-story side card: one short line per step, where to look, Back/Next and optional extras. *@
+<div class="tour-card @(IsKeyIdea ? "key-idea" : "")">
+    <p class="eyebrow">@Eyebrow</p>
+    <h3 class="scene-title">@Title</h3>
+    <div class="tour-text" aria-live="polite" aria-atomic="true">
+        @if (IsKeyIdea)
+        {
+            <p class="key-label">Key idea</p>
+        }
+        <p class="step-text" @key="StepIndex">@Text</p>
+    </div>
+    @if (!string.IsNullOrEmpty(LookAt))
+    {
+        <p class="look-at"><span class="look-swatch" aria-hidden="true"></span>Look at @LookAt</p>
+    }
+    @if (Moving)
+    {
+        <p class="moving-note" role="status">Watch it move…</p>
+    }
+    <div class="tour-nav">
+        <LabButton Label="Back" Icon="prev" Disabled="@(StepIndex == 0)" OnClick="() => OnBack.InvokeAsync()" />
+        <span class="step-count">Step @(StepIndex + 1) of @StepCount</span>
+        <LabButton Label="@(IsLast ? "Start again" : "Next")" Icon="next" Variant="primary" OnClick="() => OnNext.InvokeAsync()" />
+    </div>
+    <div class="tour-extras">
+        @if (CanReplay)
+        {
+            <LabButton Label="Replay the movement" Icon="play" Variant="quiet" Disabled="@Moving" OnClick="() => OnReplay.InvokeAsync()" />
+        }
+        <LabButton Label="Show molecules" Variant="quiet" Pressed="@ShowMolecules" OnClick="() => OnToggleMolecules.InvokeAsync()" />
+        <LabButton Label="Science note" Variant="quiet" Pressed="@ShowScience" OnClick="() => OnToggleScience.InvokeAsync()" />
+    </div>
+    @if (ShowScience)
+    {
+        <div class="science-note">
+            <p class="eyebrow">Science note</p>
+            <p>@ScienceNote</p>
+        </div>
+    }
+    @if (ReducedMotion)
+    {
+        <p class="motion-note">Reduced motion is on: moving steps jump straight to their end.</p>
+    }
+</div>
+
+@code {
+    /// <summary>Small label above the title, e.g. the chapter or stage.</summary>
+    [Parameter] public string Eyebrow { get; set; } = string.Empty;
+    /// <summary>The current scene's title.</summary>
+    [Parameter] public string Title { get; set; } = string.Empty;
+    /// <summary>The one line this step says.</summary>
+    [Parameter] public string Text { get; set; } = string.Empty;
+    /// <summary>Marks the line as the scene's closing key idea.</summary>
+    [Parameter] public bool IsKeyIdea { get; set; }
+    /// <summary>Zero-based step on screen; also re-keys the line so it fades in on every step.</summary>
+    [Parameter] public int StepIndex { get; set; }
+    /// <summary>Total number of tour steps.</summary>
+    [Parameter] public int StepCount { get; set; }
+    /// <summary>Whether this is the last step; Next then restarts the tour.</summary>
+    [Parameter] public bool IsLast { get; set; }
+    /// <summary>Name of the highlighted part of the drawing, or empty for none.</summary>
+    [Parameter] public string? LookAt { get; set; }
+    /// <summary>True while the step's motion plays.</summary>
+    [Parameter] public bool Moving { get; set; }
+    /// <summary>Whether the scene's motion has been shown and can be replayed.</summary>
+    [Parameter] public bool CanReplay { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+    [Parameter] public EventCallback OnReplay { get; set; }
+    [Parameter] public bool ShowMolecules { get; set; }
+    [Parameter] public EventCallback OnToggleMolecules { get; set; }
+    [Parameter] public bool ShowScience { get; set; }
+    [Parameter] public EventCallback OnToggleScience { get; set; }
+    /// <summary>The precise statement of the current scene, shown on request.</summary>
+    [Parameter] public string ScienceNote { get; set; } = string.Empty;
+    /// <summary>The browser's reduced-motion preference.</summary>
+    [Parameter] public bool ReducedMotion { get; set; }
+}

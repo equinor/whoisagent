@@ -211,8 +211,12 @@ internal static partial class InferenceBuilder
         return true;
     }
 
-    /// <summary>Builds one token with a deterministic chosen-probability and (optionally) a candidate list.</summary>
-    private static SimToken MakeToken(string textValue, int index, bool withCandidates)
+    /// <summary>
+    /// Builds one token with a deterministic chosen-probability and (optionally) a candidate list. The
+    /// chosen token is always the most likely, alternates are distinct, and a share is left for the
+    /// unlisted vocabulary, as a softmax would.
+    /// </summary>
+    internal static SimToken MakeToken(string textValue, int index, bool withCandidates)
     {
         if (!withCandidates)
         {
@@ -220,20 +224,44 @@ internal static partial class InferenceBuilder
         }
 
         var rng = new Random(unchecked((int)(StableHash(textValue) ^ (uint)(index * 2654435761))));
-        var chosen = 0.45 + rng.NextDouble() * 0.5; // 0.45–0.95
+        var chosen = 0.45 + rng.NextDouble() * 0.5; // 0.45–0.95, always the top candidate
         var candidates = new List<TokenCandidate>(4) { new(textValue, chosen) };
 
+        // Softmax never assigns exactly zero, so the rest of the vocabulary keeps a visible share.
         var remaining = 1.0 - chosen;
-        var alts = 2 + rng.Next(2); // 2–3 alternates
-        for (var i = 0; i < alts && remaining > 0.01; i++)
+        var tail = Math.Max(0.03, remaining * (0.15 + rng.NextDouble() * 0.25));
+        var shared = remaining - tail;
+        var used = new HashSet<string>(StringComparer.Ordinal) { textValue };
+        var alts = 2 + rng.Next(2); // 2–3 distinct alternates
+        for (var i = 0; i < alts && shared > 0.005; i++)
         {
-            var share = i == alts - 1 ? remaining : remaining * (0.4 + rng.NextDouble() * 0.4);
-            remaining -= share;
-            var alt = CandidatePool[rng.Next(CandidatePool.Length)];
+            var alt = DistinctAlternative(rng, used);
+            if (alt is null)
+            {
+                break;
+            }
+
+            var share = i == alts - 1 ? shared : shared * (0.45 + rng.NextDouble() * 0.3);
+            shared -= share;
             candidates.Add(new TokenCandidate(alt, Math.Round(share, 3)));
         }
 
         return new SimToken(textValue, chosen, candidates);
+    }
+
+    /// <summary>Draws a pool entry not already listed, so "picked" (matched by text) is unambiguous.</summary>
+    private static string? DistinctAlternative(Random rng, HashSet<string> used)
+    {
+        for (var attempt = 0; attempt < CandidatePool.Length * 2; attempt++)
+        {
+            var alt = CandidatePool[rng.Next(CandidatePool.Length)];
+            if (used.Add(alt))
+            {
+                return alt;
+            }
+        }
+
+        return null;
     }
 
     /// <summary>

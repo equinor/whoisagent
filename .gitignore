@@ -95,6 +95,9 @@ playwright-report/
 test-results/
 coverage/
 
+# Repo-local scratch space for browser checks (tools/science-visual-check.sh)
+.tmp/
+
 # OS files
 .DS_Store
 Thumbs.db

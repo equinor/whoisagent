@@ -1,0 +1,334 @@
+@page "/pvt/cvd/story"
+@rendermode InteractiveServer
+@using AgenticLab.Web.Pvt
+@inherits StoryTourPage
+
+<PageTitle>The CVD story · Agentic Lab</PageTitle>
+
+<div class="story-page">
+    <AppHeader Title="Agentic Lab" Context="PVT story">
+        <a class="header-link" href="/">Live flow</a>
+        <a class="header-link" href="/learn">Agent guide</a>
+    </AppHeader>
+    <PvtNavigation ActiveId="cvd-story" />
+    <main class="story-main">
+        <header class="intro">
+            <p class="eyebrow">CVD / guided story for newcomers</p>
+            <h2>Where does the liquid go?</h2>
+            <p class="lede">
+                A constant volume depletion (CVD) test copies what happens when gas is produced from a gas-condensate reservoir.
+                Go one step at a time with <strong>Next</strong>: each step says one thing and highlights where to look.
+            </p>
+            <p class="links">
+                Already know the basics? <a href="/pvt/cvd">Step through the CVD workbench</a>, or compare with the
+                <a href="/pvt/cce/story">closed-sample CCE story</a>.
+            </p>
+        </header>
+
+        <section class="story" aria-label="Guided CVD tour">
+            <ul class="honesty-tags" aria-label="What to keep in mind">
+                <li>Example fluid, not lab data</li>
+                <li>Sped up: real stages take hours</li>
+                <li>@CvdStoryModel.StageCount stages; real tests use more</li>
+                <li>Drawing, not to scale</li>
+            </ul>
+
+            <StoryChapters Chapters="ChapterNames" Current="@ChapterIndex" OnChapter="GoToChapter"
+                           Step="@(StepIndex + 1)" StepCount="@StepCount"
+                           SubSteps="@SubSteps" CurrentSubStep="@CurrentSubStep" SubStepsLabel="@($"Parts of stage {Scene.Stage}")"
+                           OnSubStep="GoToSubStep" />
+
+            @if (ShowReservoir)
+            {
+            <svg class="reservoir" viewBox="0 0 640 120" role="img"
+                 aria-label="Analogy: reservoir rock is like a hard sponge whose pores hold gas. A sample goes to a lab cell. Liquid that forms in the pores tends to stay there.">
+                <rect x="16" y="12" width="234" height="92" rx="14" class="rock" />
+                @foreach (var grain in RockGrains)
+                {
+                    <circle cx="@F(grain.X)" cy="@F(grain.Y)" r="12.5" class="grain" />
+                }
+                @if (PoreLiquidRadius > .2)
+                {
+                    @foreach (var pore in RockPores)
+                    {
+                        <circle cx="@F(pore.X)" cy="@F(pore.Y)" r="@F(PoreLiquidRadius, "0.00")" class="pore-liquid" />
+                    }
+                }
+                <text x="133" y="116" text-anchor="middle" class="fine">reservoir rock: a hard sponge, deep underground</text>
+                <path d="M256 58 H290" class="sample-arrow @(Scene.Phase == CvdStoryPhase.Intro ? "active" : "")" />
+                <path d="M286 52 L294 58 L286 64" class="sample-head" />
+                <text x="275" y="46" text-anchor="middle" class="fine">sample</text>
+                <rect x="304" y="30" width="30" height="58" rx="6" class="bottle" />
+                <rect x="312" y="22" width="14" height="10" rx="2" class="bottle" />
+                <rect x="308" y="38" width="22" height="46" rx="3" class="mini-gas" />
+                <path d="M346 58 H386" class="sample-arrow @(Scene.Phase == CvdStoryPhase.Intro ? "active" : "")" />
+                <path d="M382 52 L390 58 L382 64" class="sample-head" />
+                <rect x="402" y="22" width="36" height="74" rx="5" class="mini-cell" />
+                <rect x="406" y="40" width="28" height="52" class="mini-gas" />
+                <text x="420" y="116" text-anchor="middle" class="fine">lab cell, @F(CvdStoryModel.TemperatureC, "0") °C</text>
+                @* Short lines: the monospace text must end inside the 640-unit viewBox. *@
+                <text x="456" y="34" class="note">As gas is produced,</text>
+                <text x="456" y="49" class="note">liquid can form in</text>
+                <text x="456" y="64" class="note">the pores and get stuck.</text>
+                <text x="456" y="84" class="fine">Pore liquid follows the</text>
+                <text x="456" y="96" class="fine">cell (an analogy only).</text>
+                @if (ReservoirSpotlight is { } reservoirSpot)
+                {
+                    <rect x="@F(reservoirSpot.X)" y="@F(reservoirSpot.Y)" width="@F(reservoirSpot.Width)" height="@F(reservoirSpot.Height)" rx="10" class="spotlight" />
+                }
+            </svg>
+            }
+
+            <div class="story-grid">
+                <figure class="cell-figure">
+                    <svg class="cell" viewBox="0 0 640 430" role="img" aria-label="@CellDescription">
+                        <defs>
+                            <linearGradient id="cvd-glass" x1="0" x2="1">
+                                <stop offset="0%" stop-color="#dce8e4" />
+                                <stop offset="30%" stop-color="#fafcf9" />
+                                <stop offset="100%" stop-color="#dce8e4" />
+                            </linearGradient>
+                            <clipPath id="cvd-flask-clip">
+                                <path d="M518 170 V205 L478 290 H582 L542 205 V170 Z" />
+                            </clipPath>
+                        </defs>
+
+                        @* Pressure gauge *@
+                        <text x="@F(GaugeX)" y="34" text-anchor="middle" class="label">PRESSURE (squeeze)</text>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="62" class="gauge-face" />
+                        @for (var k = 0; k <= 5; k++)
+                        {
+                            var angle = -135 + k * 54.0;
+                            var inner = GaugePoint(angle, 50);
+                            var outer = GaugePoint(angle, 58);
+                            var label = GaugePoint(angle, 40);
+                            <g>
+                                <line x1="@F(inner.X)" y1="@F(inner.Y)" x2="@F(outer.X)" y2="@F(outer.Y)" class="gauge-tick" />
+                                <text x="@F(label.X)" y="@F(label.Y + 3)" text-anchor="middle" class="gauge-number">@k</text>
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="@F(GaugeY + 30)" text-anchor="middle" class="fine">×1,000 psia</text>
+                        <g class="needle" style="@($"transform: translate({F(GaugeX)}px, {F(GaugeY)}px) rotate({F(NeedleAngle, "0.00")}deg)")">
+                            <line x1="0" y1="8" x2="0" y2="-50" />
+                        </g>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="5" class="needle-hub" />
+                        <text x="@F(GaugeX)" y="200" text-anchor="middle" class="reading">@State.PressurePsia.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) psia</text>
+                        <text x="@F(GaugeX)" y="216" text-anchor="middle" class="fine @(Scene.Phase == CvdStoryPhase.Withdraw ? "emphasis" : "")">@PressureNote</text>
+
+                        @* Locked thermometer: temperature never changes in CVD *@
+                        <text x="@F(GaugeX)" y="246" text-anchor="middle" class="label">TEMPERATURE</text>
+                        <rect x="106" y="256" width="12" height="74" rx="6" class="thermo-tube" />
+                        <rect x="109" y="276" width="6" height="58" class="thermo-fill" />
+                        <circle cx="112" cy="338" r="11" class="thermo-bulb" />
+                        <text x="134" y="300" class="reading">@F(State.TemperatureC, "0") °C</text>
+                        <g class="lock" aria-hidden="true">
+                            <rect x="136" y="314" width="12" height="9" rx="1.5" />
+                            <path d="M139 314 V310 a3 3 0 0 1 6 0 V314" />
+                        </g>
+                        <text x="153" y="322" class="fine">locked</text>
+
+                        @* Material ledger: the exact quantity; dots are only a drawing *@
+                        <text x="40" y="374" class="label">MATERIAL IN CELL</text>
+                        <rect x="40" y="382" width="150" height="12" rx="3" class="bar-track" />
+                        <rect x="40" y="382" width="@F(State.MolesInCell / CvdStoryModel.InitialMoles * 150)" height="12" rx="3" class="bar-fill" />
+                        <text x="40" y="412" class="reading small">@F(State.MolesInCell, "0") of 100 units</text>
+
+                        @* Cell *@
+                        <rect x="244" y="40" width="152" height="352" rx="10" class="cell-wall" />
+                        <rect x="252" y="@F(FluidTopY)" width="136" height="@F(Math.Max(0, LiquidTopY - FluidTopY))" class="gas" />
+                        <rect x="252" y="@F(LiquidTopY)" width="136" height="@F(CellBottomY - LiquidTopY)" class="liquid" />
+                        <rect x="252" y="@F(LiquidTopY - .75)" width="136" height="1.5" class="meniscus @(State.LiquidVolume > 0 ? "" : "hidden")" />
+
+                        @if (ShowMolecules)
+                        {
+                            <g class="molecules" aria-hidden="true">
+                                @foreach (var dot in CellDots())
+                                {
+                                    <circle @key="dot.Key" r="@(dot.Heavy ? "2.8" : "1.9")" class="@(dot.Heavy ? "heavy" : "light")"
+                                            style="@($"transform: translate({F(dot.X)}px, {F(dot.Y)}px)")" />
+                                }
+                            </g>
+                        }
+                        else if (IsExpanding)
+                        {
+                            <g class="@(LiquidGrowing ? "drip" : "rise")" aria-hidden="true"
+                               style="@($"--travel: {F(LiquidGrowing ? Math.Max(10, LiquidTopY - FluidTopY - 16) : -48)}px")">
+                                @for (var k = 0; k < 5; k++)
+                                {
+                                    <circle cx="@F(270 + k * 25)" cy="@F(LiquidGrowing ? FluidTopY + 10 : LiquidTopY - 3)" r="2.6"
+                                            style="@($"animation-delay: {F(k * .31, "0.00")}s")" />
+                                }
+                            </g>
+                        }
+
+                        <text x="262" y="@F(FluidTopY + 18)" class="phase-label">GAS</text>
+                        @if (State.LiquidVolume > 0.005)
+                        {
+                            <g>
+                                <text x="412" y="@F(Math.Min(CellBottomY - 2, LiquidTopY + 8))" class="phase-label liquid-label">LIQUID</text>
+                            </g>
+                        }
+
+                        <line x1="226" y1="@F(VdY)" x2="414" y2="@F(VdY)" class="vd-line" />
+                        <text x="238" y="@F(VdY - 6)" text-anchor="end" class="fine">start size (Vd)</text>
+
+                        @if (IsRecording && State.LiquidVolume > 0)
+                        {
+                            <g class="ruler">
+                                <path d="@($"M398 {F(LiquidTopY)} h6 V{F(CellBottomY)} h-6")" />
+                                <text x="410" y="@F(LiquidTopY - 8)" class="emphasis-text">@F(State.DropoutPercent, "0")% of Vd</text>
+                            </g>
+                        }
+
+                        @* Piston, with the outlet valve on top *@
+                        <g class="piston" style="@($"transform: translateY({F(PistonTopY)}px)")">
+                            <path d="M320 -160 V0" class="piston-rod" />
+                            <rect x="248" y="0" width="144" height="14" rx="3" class="piston-head" />
+                            <path d="M372 0 V-9" class="pipe" />
+                            <circle cx="372" cy="-16" r="7" class="valve @(State.ValveOpen ? "open" : "")" />
+                            <line x1="@(State.ValveOpen ? "372" : "365")" y1="@(State.ValveOpen ? "-23" : "-16")"
+                                  x2="@(State.ValveOpen ? "372" : "379")" y2="@(State.ValveOpen ? "-9" : "-16")" class="valve-handle" />
+                        </g>
+                        @if (IsExpanding)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 8)} V{F(PistonTopY - 42)} M283 {F(PistonTopY - 34)} L290 {F(PistonTopY - 42)} L297 {F(PistonTopY - 34)}")" />
+                                <text x="282" y="@F(PistonTopY - 22)" text-anchor="end" class="fine">more room</text>
+                            </g>
+                        }
+                        else if (IsWithdrawing)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 42)} V{F(PistonTopY - 8)} M283 {F(PistonTopY - 16)} L290 {F(PistonTopY - 8)} L297 {F(PistonTopY - 16)}")" />
+                                <text x="282" y="@F(PistonTopY - 22)" text-anchor="end" class="fine">push back</text>
+                            </g>
+                        }
+
+                        @* Outlet hose and collection flask *@
+                        <path d="@HosePath" class="hose @(IsWithdrawing ? "flowing" : "")" />
+                        <path d="M518 170 V205 L478 290 H582 L542 205 V170 Z" class="flask" />
+                        @if (ShowMolecules)
+                        {
+                            <g class="molecules static" aria-hidden="true">
+                                @foreach (var dot in FlaskDots())
+                                {
+                                    <circle cx="@F(dot.X)" cy="@F(dot.Y)" r="@(dot.Heavy ? "2.8" : "1.9")" class="@(dot.Heavy ? "heavy" : "light")" />
+                                }
+                            </g>
+                        }
+                        else
+                        {
+                            <rect x="476" y="@F(290 - FlaskFillHeight)" width="108" height="@F(FlaskFillHeight)" clip-path="url(#cvd-flask-clip)" class="flask-fill" />
+                        }
+                        <text x="530" y="312" text-anchor="middle" class="label">GAS TAKEN OUT</text>
+                        <text x="530" y="330" text-anchor="middle" class="reading small">@F(State.MolesCollected, "0") units</text>
+                        <text x="548" y="190" class="fine @(State.ValveOpen ? "emphasis" : "")">@(State.ValveOpen ? "valve open" : "valve closed")</text>
+                        @if (ShowLabCheck)
+                        {
+                            <g class="lab-check">
+                                <rect x="472" y="344" width="160" height="70" rx="6" />
+                                <text x="480" y="360" class="fine">The lab checks this gas:</text>
+                                <text x="480" y="374" class="fine">· how much (moles)</text>
+                                <text x="480" y="388" class="fine">· what it is made of</text>
+                                <text x="480" y="402" class="fine">· its Z-factor</text>
+                            </g>
+                        }
+                        <text x="320" y="424" text-anchor="middle" class="fine">schematic · 1 dot = 1 unit of material, not a real molecule</text>
+                        @if (CellSpotlight is { } cellSpot)
+                        {
+                            <rect x="@F(cellSpot.X)" y="@F(cellSpot.Y)" width="@F(cellSpot.Width)" height="@F(cellSpot.Height)" rx="10" class="spotlight" />
+                        }
+                    </svg>
+                    <div class="key" aria-hidden="true">
+                        <span class="key-gas">Gas</span><span class="key-liquid">Liquid (condensate)</span>
+                        @if (ShowMolecules)
+                        {
+                            <span class="key-light">light (1 unit)</span><span class="key-heavy">heavy (1 unit)</span>
+                        }
+                        <span class="key-vd">Dashed: start size Vd</span>
+                    </div>
+                </figure>
+
+                <aside class="side">
+                    <StoryTourCard Eyebrow="@ChapterLabel" Title="@Scene.Title" Text="@Step.Cue.Text" IsKeyIdea="@Step.Cue.IsKeyIdea"
+                                   StepIndex="@StepIndex" StepCount="@StepCount" IsLast="@IsLastStep" LookAt="@FocusLabel"
+                                   Moving="@Moving" CanReplay="@CanReplayMotion"
+                                   OnBack="Back" OnNext="Next" OnReplay="ReplayMotion"
+                                   ShowMolecules="@ShowMolecules" OnToggleMolecules="ToggleMolecules"
+                                   ShowScience="@ShowScience" OnToggleScience="ToggleScience"
+                                   ScienceNote="@Scene.ScienceNote" ReducedMotion="@ReducedMotion" />
+
+                    <figure class="graph-figure @(Focus == CvdFocus.Graph ? "focus" : "")">
+                        <figcaption>Liquid dropout: what we write down</figcaption>
+                        <svg class="graph" viewBox="0 0 320 220" role="img" aria-label="@GraphDescription">
+                            @for (var k = 0; k <= 4; k++)
+                            {
+                                var percent = k * 5.0;
+                                <g>
+                                    <line x1="46" y1="@F(GraphY(percent))" x2="302" y2="@F(GraphY(percent))" class="grid" />
+                                    <text x="40" y="@F(GraphY(percent) + 3)" text-anchor="end" class="tick">@F(percent, "0")</text>
+                                </g>
+                            }
+                            @for (var k = 0; k <= 4; k++)
+                            {
+                                var psia = k * 1000.0;
+                                <g>
+                                    <text x="@F(GraphX(psia))" y="190" text-anchor="middle" class="tick">@psia.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</text>
+                                </g>
+                            }
+                            <path d="M46 20 V176 H302" class="axis" />
+                            <text x="174" y="208" text-anchor="middle" class="axis-label">Pressure (psia)</text>
+                            <text x="12" y="98" transform="rotate(-90 12 98)" text-anchor="middle" class="axis-label">Liquid, % of Vd</text>
+                            <text x="296" y="14" text-anchor="end" class="axis-label">← pressure falls as the test goes on</text>
+                            @if (State.RecordedPoints.Count > 1)
+                            {
+                                <polyline points="@RecordedPolyline" class="curve" />
+                            }
+                            @foreach (var point in State.RecordedPoints)
+                            {
+                                <circle cx="@F(GraphX(point.PressurePsia))" cy="@F(GraphY(point.DropoutPercent))" r="4.5" class="point" />
+                            }
+                            @if (ShowLiveMarker)
+                            {
+                                <g class="live">
+                                    <circle cx="@F(GraphX(State.PressurePsia))" cy="@F(GraphY(State.DropoutPercent))" r="6" />
+                                    <text x="@F(LiveLabelX)" y="@F(GraphY(State.DropoutPercent) - 9)" text-anchor="@LiveLabelAnchor" class="tick">now (not written yet)</text>
+                                </g>
+                            }
+                        </svg>
+                    </figure>
+                </aside>
+            </div>
+
+            <dl class="readings">
+                <div><dt>Pressure</dt><dd>@State.PressurePsia.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) <small>psia</small></dd></div>
+                <div><dt>Temperature</dt><dd>@F(State.TemperatureC, "0") <small>°C, fixed</small></dd></div>
+                <div><dt>Cell size</dt><dd>@F(State.CellVolume, "0.00") <small>× Vd</small></dd></div>
+                <div><dt>Liquid</dt><dd>@F(State.DropoutPercent, "0.0") <small>% of Vd</small></dd></div>
+                <div><dt>Material in cell</dt><dd>@F(State.MolesInCell, "0") <small>of 100 units</small></dd></div>
+            </dl>
+        </section>
+
+        <section class="glossary" aria-labelledby="glossary-heading">
+            <h3 id="glossary-heading">Words to know</h3>
+            <dl>
+                <div><dt>Pressure</dt><dd>How hard the fluid is squeezed. Measured here in psia (pounds per square inch, absolute).</dd></div>
+                <div><dt>Dew point</dt><dd>The pressure where the first drop of liquid appears from a gas at a given temperature.</dd></div>
+                <div><dt>Vd</dt><dd>The gas's volume at the dew point. The cell returns to Vd after every stage.</dd></div>
+                <div><dt>Retrograde condensation</dt><dd>Liquid forming when pressure falls at constant temperature, the reverse of what most people expect.</dd></div>
+                <div><dt>Liquid dropout</dt><dd>Liquid volume divided by Vd, written as a percentage at each stage pressure.</dd></div>
+                <div><dt>Z-factor</dt><dd>How a real gas's volume differs from the simple ideal-gas rule at the same pressure and temperature.</dd></div>
+            </dl>
+        </section>
+
+        <footer class="model-note">
+            <strong>What is exact and what is simplified.</strong>
+            The procedure follows a real CVD: constant temperature, closed-cell expansion, gas-only withdrawal at constant pressure back to Vd,
+            and liquid dropout recorded relative to Vd. The numbers are the same synthetic example used by the
+            <a href="/pvt/cvd">CVD workbench</a>, not measured data or a phase-equilibrium calculation.
+            Pressure between stage endpoints follows a smooth fitted path; liquid between endpoints is interpolated.
+            Molecule dots, droplets and the rock pores are drawings: the material bar and readings are the quantities to trust.
+            <a href="https://wiki.whitson.com/phase_behavior/pvt_exp/CVD/" target="_blank" rel="noopener noreferrer">Procedure reference: Whitson wiki (opens in a new tab)</a>.
+        </footer>
+    </main>
+</div>

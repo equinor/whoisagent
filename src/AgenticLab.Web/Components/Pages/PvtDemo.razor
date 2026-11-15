@@ -1,0 +1,187 @@
+@page "/pvt"
+@page "/pvt/{ExperimentId}"
+@rendermode InteractiveServer
+@using AgenticLab.Web.Pvt
+@using System.Globalization
+
+<PageTitle>@(_experiment?.Name ?? "PVT experiments") · Agentic Lab</PageTitle>
+
+@if (_experiment is not { } experiment)
+{
+    <PageNotice Context="PVT experiments" Heading="Experiment not found">
+        <p>Choose an experiment from the <a href="/pvt">PVT collection</a>.</p>
+    </PageNotice>
+}
+else
+{
+    <div class="pvt-page">
+        <AppHeader Title="Agentic Lab" Context="PVT experiments">
+            <a class="header-link" href="/">Live flow</a>
+            <a class="header-link" href="/learn">Agent guide</a>
+        </AppHeader>
+        <PvtNavigation ActiveId="@experiment.Id" />
+        <main class="pvt-main">
+            <header class="intro">
+                <p class="eyebrow">@experiment.ShortName / @experiment.Name</p>
+                <h2>@experiment.Thesis</h2>
+                <p class="lede">@experiment.Summary</p>
+                <p class="boundary">@experiment.Boundary <span aria-hidden="true">/</span> Synthetic teaching sequence</p>
+                @if (experiment.Id == "cvd")
+                {
+                    <p class="story-link">New to CVD? <a href="/pvt/cvd/story">Watch the guided story</a>: a narrated, step-by-step version for beginners.</p>
+                }
+                else if (experiment.Id == "dle")
+                {
+                    <p class="story-link">New to DLE? <a href="/pvt/dle/story">Watch the guided story</a>: a narrated, step-by-step version for beginners.</p>
+                }
+                else if (experiment.Id == "separator")
+                {
+                    <p class="story-link">New to MSST? <a href="/pvt/separator/story">Watch the guided story</a>: a narrated, step-by-step version for beginners.</p>
+                }
+            </header>
+
+            <section class="workbench" aria-labelledby="procedure-heading">
+                <header class="bench-header">
+                    <div><p class="eyebrow">Experiment procedure</p><h3 id="procedure-heading">@Current.Action</h3></div>
+                    <LabButton Label="Reset experiment" Variant="quiet" OnClick="Reset" Disabled="@(_stepIndex == 0)" />
+                </header>
+                <div class="instrument-grid">
+                    <figure class="cell-panel">
+                        <div class="panel-label"><span>Cell / illustrative</span><strong>@Current.Phase</strong></div>
+                        <PvtCellView @key="experiment.Id" CellVolume="@Current.CellVolume" LiquidVolume="@Current.LiquidVolume"
+                                     Operation="@Current.Operation.ToString()" Description="@CellDescription" TransferLabel="@TransferLabel">
+                        <svg viewBox="0 0 420 370" role="img" aria-label="@CellDescription" class="cell">
+                            <defs>
+                                <linearGradient id="pvt-glass" x1="0" x2="1">
+                                    <stop offset="0%" stop-color="#dce8e4" />
+                                    <stop offset="30%" stop-color="#fafcf9" />
+                                    <stop offset="100%" stop-color="#dce8e4" />
+                                </linearGradient>
+                                <pattern id="pvt-gas" width="12" height="12" patternUnits="userSpaceOnUse">
+                                    <rect width="12" height="12" fill="#fbf2df" />
+                                    <circle cx="6" cy="6" r="1" fill="#b57f29" opacity=".45" />
+                                </pattern>
+                            </defs>
+                            <rect x="124" y="46" width="156" height="268" rx="10" class="cell-wall" />
+                            <rect x="132" y="@F(SampleTop)" width="140" height="@F(SampleHeight)" fill="url(#pvt-gas)" class="sample-gas" />
+                            <rect x="132" y="@F(LiquidTop)" width="140" height="@F(LiquidHeight)" class="sample-liquid" />
+                            <rect x="132" y="@F(LiquidTop - 0.75)" width="140" height="1.5" class="meniscus" />
+                            <g class="piston" style="@($"transform: translateY({F(SampleTop - 14)}px)")">
+                                <path d="M162 -32 H242 M162 -32 V0 M242 -32 V0" class="piston-rod" />
+                                <rect x="128" y="0" width="148" height="14" rx="3" />
+                            </g>
+                            <line x1="88" y1="192" x2="304" y2="192" class="reference-line" />
+                            <text x="35" y="187" class="annotation">Vref</text>
+                            <text x="202" y="337" text-anchor="middle" class="annotation">@F(Current.TemperatureC) °C</text>
+                            <text x="202" y="355" text-anchor="middle" class="fine-label">schematic / not to scale</text>
+                            @if (Current.Operation is PvtOperation.Withdraw or PvtOperation.Inject)
+                            {
+                                <g class="transfer @(Current.Operation == PvtOperation.Inject ? "inlet" : "outlet")">
+                                    <path d="@TransferPath" class="transfer-pipe" />
+                                    <circle cx="320" cy="@F(TransferY)" r="7" class="valve" />
+                                    <path d="@TransferArrow" class="transfer-arrow" />
+                                    <rect x="348" y="@F(TransferY - 16)" width="37" height="35" rx="5" class="receiver" />
+                                </g>
+                            }
+                            <text x="350" y="297" text-anchor="middle" class="annotation">@TransferLabel</text>
+                            <text x="350" y="312" text-anchor="middle" class="fine-label">@TransferAmount</text>
+                        </svg>
+                        </PvtCellView>
+                        <figcaption>@experiment.CellCaption</figcaption>
+                        <div class="phase-key"><span class="liquid-key">Liquid</span><span class="gas-key">Gas</span><span>Dashed: original cell volume</span></div>
+                    </figure>
+
+                    <figure class="chart-panel">
+                        <div class="panel-label"><span>@experiment.PlotTitle</span><strong>@CompletedMeasurements.Count / @experiment.Measurements.Count points</strong></div>
+                        <svg viewBox="0 0 460 370" role="img" aria-label="@ChartDescription" class="result-chart">
+                            @for (var index = 0; index <= 4; index++)
+                            {
+                                var tick = index / 4.0;
+                                <g>
+                                    <line x1="68" y1="@F(ChartY(tick * experiment.YMaximum))" x2="430" y2="@F(ChartY(tick * experiment.YMaximum))" class="grid-line" />
+                                    <text x="57" y="@F(ChartY(tick * experiment.YMaximum) + 4)" text-anchor="end" class="tick">@AxisNumber(tick * experiment.YMaximum)</text>
+                                </g>
+                            }
+                            @for (var index = 0; index <= XIntervals; index++)
+                            {
+                                var value = index * experiment.XMaximum / XIntervals;
+                                <g>
+                                    <text x="@F(ChartX(value))" y="305" text-anchor="middle" class="tick">@AxisNumber(value)</text>
+                                </g>
+                            }
+                            <path d="M68 26 V286 H430" class="axis" />
+                            <polyline points="@PlotPoints(experiment.Measurements)" class="preview-curve" />
+                            <polyline points="@PlotPoints(CompletedMeasurements)" class="measured-curve" />
+                            @foreach (var measurement in CompletedMeasurements)
+                            {
+                                <g>
+                                    <circle cx="@F(ChartX(measurement.PlotX))" cy="@F(ChartY(measurement.PlotY))" r="4" class="measured-point" />
+                                </g>
+                            }
+                            <circle cx="@F(ChartX(LastMeasurement.PlotX))" cy="@F(ChartY(LastMeasurement.PlotY))" r="7" class="current-point" />
+                            <text x="249" y="337" text-anchor="middle" class="axis-label">@experiment.XLabel</text>
+                            <text x="16" y="156" transform="rotate(-90 16 156)" text-anchor="middle" class="axis-label">@experiment.YLabel</text>
+                            <text x="249" y="358" text-anchor="middle" class="fine-label">dashed: full synthetic series / solid: recorded so far</text>
+                        </svg>
+                        <figcaption>@experiment.ResultCaption</figcaption>
+                        <p class="last-result">Last recorded <strong>@LastMeasurement.PlotY.ToString(experiment.ResultFormat, CultureInfo.InvariantCulture)</strong> @experiment.ResultUnit</p>
+                    </figure>
+                </div>
+
+                <div class="step-controls">
+                    <div class="step-buttons">
+                        <LabButton Label="Previous step" Icon="prev" Disabled="@(_stepIndex == 0)" OnClick="Previous" />
+                        <span class="step-count">Step @(_stepIndex + 1) / @experiment.Steps.Count</span>
+                        <LabButton Label="@NextAction" Icon="next" Variant="primary"
+                                   Disabled="@(_stepIndex == experiment.Steps.Count - 1)" OnClick="Next" />
+                    </div>
+                    <p class="step-explanation" role="status" aria-live="polite" aria-atomic="true">@Current.Explanation</p>
+                </div>
+
+                <dl class="readings">
+                    <div><dt>Pressure</dt><dd>@Current.PressurePsia.ToString("N1", CultureInfo.InvariantCulture) <small>psia</small></dd></div>
+                    <div><dt>Temperature</dt><dd>@F(Current.TemperatureC) <small>°C</small></dd></div>
+                    <div><dt>Cell volume</dt><dd>@F(Current.CellVolume, "0.000") <small>V / Vref</small></dd></div>
+                    <div><dt>Liquid volume</dt><dd>@F(Current.LiquidVolume, "0.000") <small>V / Vref</small></dd></div>
+                </dl>
+                <section class="material-ledger" aria-label="Mole balance">
+                    <div class="ledger-heading"><strong>Track the material</strong><span>Illustrative mole units / initial charge = 100</span></div>
+                    <div class="ledger-values">
+                        <span>Initial <strong>100</strong></span><span>Added <strong>+@F(Current.MolesAdded, "0")</strong></span>
+                        <span>Removed <strong>−@F(Current.MolesRemoved, "0")</strong></span>
+                        <span class="retained">Remaining <strong>@F(Current.MolesRemaining, "0")</strong></span>
+                    </div>
+                    <p>This counts moles, not mass or volume. No chemical reaction is modeled; changing phases does not itself remove material.</p>
+                </section>
+            </section>
+
+            <section class="interpretation" aria-label="How to read this experiment">
+                <article><p class="eyebrow">Held fixed</p><h3>The constraint</h3><p>@experiment.Fixed</p></article>
+                <article><p class="eyebrow">Allowed to change</p><h3>The difference</h3><p>@experiment.Changed</p></article>
+                <article><p class="eyebrow">What to record</p><h3>The result</h3><p>@experiment.Measured</p></article>
+            </section>
+
+            <section class="data-section" aria-labelledby="data-heading">
+                <header><h3 id="data-heading">Recorded observations</h3><span>Only completed measurement steps appear here.</span></header>
+                <div class="table-scroll" role="region" aria-label="Recorded observations table" tabindex="0">
+                    <table>
+                        <thead><tr><th scope="col">Pressure (psia)</th><th scope="col">Temperature (°C)</th><th scope="col">Cell / Vref</th><th scope="col">Liquid / Vref</th><th scope="col">@experiment.PlotTitle (@experiment.ResultUnit)</th><th scope="col">Mole units remaining</th></tr></thead>
+                        <tbody>
+                            @foreach (var row in CompletedMeasurements)
+                            {
+                                <tr><td>@F(row.PressurePsia)</td><td>@F(row.TemperatureC)</td><td>@F(row.CellVolume, "0.000")</td><td>@F(row.LiquidVolume, "0.000")</td><td>@row.PlotY.ToString(experiment.ResultFormat, CultureInfo.InvariantCulture)</td><td>@F(row.MolesRemaining, "0")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <footer class="model-note">
+                <strong>Teaching illustration, not a PVT solver.</strong>
+                All values are authored synthetic examples, not fitted fluid properties. This demo does not calculate phase equilibrium, compositions, GOR, FVF or miscibility.
+                Mole counts are kept roughly consistent with the real-gas law (removed or injected moles ∝ P·V / Z·T, with assumed Z trends); phase volumes and liquid amounts illustrate the procedure, not thermodynamic predictions.
+                <a href="@experiment.SourceUrl" target="_blank" rel="noopener noreferrer">Procedure reference: Whitson wiki (opens in a new tab)</a>.
+            </footer>
+        </main>
+    </div>
+}

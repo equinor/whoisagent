@@ -249,7 +249,12 @@ dotnet run --project src/AgenticLab.Web
 ```
 
 Open the listening URL printed in the terminal and visit `/learn`. The guide works without
-the AI service; live chat requires the full setup above.
+the AI service; live chat requires the full setup above. The same Web-only run also serves the
+interactive [PVT experiment collection](docs/cce-demo.md) at `/pvt`: CCE, CVD, differential
+liberation, multi-stage separator test (MSST) and swelling tests. These use illustrative data, not a PVT solver;
+the original `/cce-demo` route remains available. Their optional 3D views require a one-time
+`npm install --prefix tools/cce-3d` before building; without the local Three.js assets or WebGL,
+the original 2D illustrations remain available.
 
 ### Self-Contained Examples
 
@@ -281,6 +286,7 @@ dotnet run --project src/AgenticLab.AppHost -- --Examples:copilot365:Enabled=tru
 | [Blazor Design System](docs/design-system.md) | Shared tokens, components, local fonts, accessibility, and the development catalogue. |
 | [Execution Explorer](docs/execution-explorer.md) | Replay, breakpoints, streaming/control API, and retention limits. |
 | [Learning](docs/learning.md) | Guided lessons and the contextual Learn panel. |
+| [PVT experiments](docs/cce-demo.md) | Interactive, illustrative CCE, CVD, differential liberation, multi-stage separator (MSST) and swelling tests. |
 | [Workspace Features](docs/workspace.md) | Workspace agents, skills, custom instructions, and file/terminal tools. |
 | [Protocols](docs/protocols.md) | MCP tools, A2A agents, discovery, and protocol integration tests. |
 | [React Frontend Example](docs/react-frontend.md) | Adding an alternative frontend on top of the existing AI service. |

@@ -1,0 +1,13 @@
+{
+  "name": "agentic-lab-cce-3d-assets",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pins and copies the optional Three.js runtime for the CCE demonstration.",
+  "type": "module",
+  "scripts": {
+    "postinstall": "node copy-assets.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

@@ -139,9 +139,12 @@
     stroke-width: 1.2;
 }
 
+/* One left→right sweep per decode step: it is re-keyed every 1.1 s step, so it must finish inside
+   that window (a longer or infinite sweep would restart before ever reaching the output layer). */
 .net-pulse {
     fill: color-mix(in srgb, var(--contrib-agent) 35%, transparent);
-    animation: net-nn-sweep 2.4s ease-in-out infinite;
+    opacity: 0;
+    animation: net-nn-sweep 1s ease-in-out 1 forwards;
 }
 
 /* When the decode loop is paused, freeze every running animation in the panel. */
