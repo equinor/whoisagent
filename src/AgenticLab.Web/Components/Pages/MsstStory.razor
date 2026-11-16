@@ -87,10 +87,10 @@
                     </g>
                 }
 
-                <text x="508" y="44" class="note">Each stop:</text>
-                <text x="508" y="58" class="note">less squeeze,</text>
-                <text x="508" y="72" class="note">cooler, and its</text>
-                <text x="508" y="86" class="note">gas sent away.</text>
+                <text x="514" y="44" class="note">Each stop:</text>
+                <text x="514" y="58" class="note">less squeeze,</text>
+                <text x="514" y="72" class="note">cooler, and its</text>
+                <text x="514" y="86" class="note">gas sent away.</text>
                 @if (FieldSpotlight is { } fieldSpot)
                 {
                     <rect x="@F(fieldSpot.X)" y="@F(fieldSpot.Y)" width="@F(fieldSpot.Width)" height="@F(fieldSpot.Height)" rx="10" class="spotlight" />
@@ -116,20 +116,26 @@
                             var angle = GaugeAngle(tick);
                             var inner = GaugePoint(angle, 50);
                             var outer = GaugePoint(angle, 58);
-                            var label = GaugePoint(angle, 39);
                             <g>
                                 <line x1="@F(inner.X)" y1="@F(inner.Y)" x2="@F(outer.X)" y2="@F(outer.Y)" class="gauge-tick" />
-                                <text x="@F(label.X)" y="@F(label.Y + 3)" text-anchor="middle" class="gauge-number">@tick.ToString("0", Inv)</text>
                             </g>
                         }
                         <text x="@F(GaugeX)" y="@F(GaugeY + 28)" text-anchor="middle" class="fine">psia</text>
-                        <text x="@F(GaugeX)" y="@F(GaugeY + 40)" text-anchor="middle" class="fine">dial stretched near 0</text>
+                        <text x="@F(GaugeX)" y="@F(GaugeY + 75)" text-anchor="middle" class="fine">dial stretched near 0</text>
                         <g class="needle" style="@($"transform: translate({F(GaugeX)}px, {F(GaugeY)}px) rotate({F(NeedleAngle, "0.00")}deg)")">
                             <line x1="0" y1="8" x2="0" y2="-50" />
                         </g>
                         <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="5" class="needle-hub" />
-                        <text x="@F(GaugeX)" y="200" text-anchor="middle" class="reading">@PressureText psia</text>
-                        <text x="@F(GaugeX)" y="216" text-anchor="middle" class="fine @(Scene.Phase == MsstStoryPhase.Withdraw || IsExpanding ? "emphasis" : "")">@PressureNote</text>
+                        @* Numbers drawn over the needle with a halo, so the reading under the needle stays legible. *@
+                        @foreach (var tick in GaugeTicks)
+                        {
+                            var label = GaugePoint(GaugeAngle(tick), 39);
+                            <g>
+                                <text x="@F(label.X)" y="@F(label.Y + 3)" text-anchor="middle" class="gauge-number">@tick.ToString("0", Inv)</text>
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="205" text-anchor="middle" class="reading">@PressureText psia</text>
+                        <text x="@F(GaugeX)" y="220" text-anchor="middle" class="fine @(Scene.Phase == MsstStoryPhase.Withdraw || IsExpanding ? "emphasis" : "")">@PressureNote</text>
 
                         @* Thermometer: it moves in this test, falling together with the pressure at each stop. *@
                         <text x="@F(GaugeX)" y="246" text-anchor="middle" class="label">TEMPERATURE</text>

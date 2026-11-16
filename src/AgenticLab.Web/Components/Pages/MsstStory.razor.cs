@@ -160,8 +160,8 @@ public partial class MsstStory
         ? null
         : ActiveStop switch
         {
-            < 0 => (4, 6, 490, 116),
-            0 => (4, 22, 112, 100),
+            < 0 => (2, 6, 506, 116),
+            0 => (2, 22, 120, 100),
             _ => (FieldX[ActiveStop] - 60, 6, 120, 116),
         };
 

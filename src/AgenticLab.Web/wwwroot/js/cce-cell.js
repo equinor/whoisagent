@@ -1,4 +1,4 @@
-import * as THREE from "../vendor/three/three.module.js";
+import * as THREE from "../vendor/three/three.module.min.js";
 
 const cells = new WeakMap();
 const bottom = -1.02;

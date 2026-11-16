@@ -76,7 +76,7 @@ figure { margin: 0; min-width: 0; }
 .emphasis-text { font-size: 11px; }
 .gauge-face { fill: var(--lab-surface); stroke: #8ea19c; stroke-width: 2; }
 .gauge-tick { stroke: #5f7772; stroke-width: 2; }
-.gauge-number { fill: var(--msst-muted); font-size: 8.5px; }
+.gauge-number { fill: var(--msst-muted); font-size: 8.5px; paint-order: stroke; stroke: var(--lab-surface); stroke-width: 3px; stroke-linejoin: round; }
 .needle { transition: transform var(--msst-tick); }
 .needle line { stroke: #b0412e; stroke-width: 3; stroke-linecap: round; }
 .needle-hub { fill: #425d5c; }

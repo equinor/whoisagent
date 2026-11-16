@@ -13,6 +13,7 @@ The Web-only collection opens at `/pvt` (CVD) and links five teaching experiment
 | Multi-stage separator test (MSST) | `/pvt/separator` | Change pressure and temperature between stages, separating all free gas before carrying the liquid forward. |
 | Guided MSST story | `/pvt/separator/story` | Click-through Next/Back beginner tour of a separator test, from reservoir oil through two separators to stock-tank oil and Bo (see [Guided MSST story](#guided-msst-story)). |
 | Swelling | `/pvt/swelling` | Add injection gas, pressurize and mix, then perform a closed-cell CCE to locate the new mixture's saturation pressure. |
+| Guided swelling story | `/pvt/swelling/story` | Click-through Next/Back beginner tour of a swelling test, from the original oil through three gas portions to the rising bubble point and swelling factor (see [Guided swelling story](#guided-swelling-story)). |
 
 This is the selected five-experiment collection, not every experiment in the Whitson wiki; slim-tube
 and additional QC procedures are not included.
@@ -316,6 +317,73 @@ pressures, temperatures, expanded volumes, oil volumes and removed units from th
 - continuity between scenes and a monotonic timeline ending with bottles of 38, 8 and 1;
 - recorded points and singular/plural narration.
 
+## Guided swelling story
+
+`/pvt/swelling/story` explains the swelling test to newcomers with the same Next/Back tour. The
+swelling workbench (`/pvt/swelling`) links to it. The question it answers is *what does injection
+gas do to the oil when it dissolves?* It has 16 scenes:
+
+1. Why add gas? A field strip shows an injection well, the rock and a production well, and the
+   gas meeting the oil underground.
+2. Start: the original oil at its 3,000 psia bubble point and 90 °C (size 1), a pump holding 50 units
+   of green injection gas, and the first graph point.
+3. Three gas portions (10, 15 and 25 units), each with four scenes: **Inject** (valve open, the
+   piston makes room so the pressure holds, gas sits on top), **Mix** (valve closed, the piston
+   squeezes, the cell rocks and the gas dissolves, then the single liquid is pressed on to
+   6,000 psia), **Measure** (a closed CCE: the piston rises slowly until the first bubble appears)
+   and **Record** (saturation pressure and swollen size plotted). Portion 1 is narrated in detail;
+   portions 2–3 are shorter.
+4. Results: the bubble point rises 3,000 → 3,400 → 3,900 → 4,400 psia, and the oil swells
+   1.00 → 1.08 → 1.19 → 1.31. The curve's possible maximum and its link to MMP are explained,
+   but not shown.
+5. Summary.
+
+**What it shows.** Unlike CVD, DLE and MSST, material only enters the cell. A material bar and 150
+dots (100 brown oil dots and 50 green gas dots) show that the pump's dots move to the cell and
+never leave it. Each gas dot travels from the pump, through the hose and valve, into the gas layer,
+then dissolves into the oil during mixing, so the dots added always equal the narrated units. A
+thermometer lock shows the fixed reservoir temperature.
+
+**Model.** `Pvt/SwellStoryModel.cs` is a pure scene/progress → state function. It reads every
+portion from the same `PvtExperiments` swelling sequence as the workbench: injection pressure and
+cell volume, mixing pressure and volume, saturation pressure, swollen volume and cumulative gas:
+
+- **Injection** holds pressure and temperature. The cell volume is linear in time; the gas leaves
+  the pump during the first 70 % of the motion, and the rest lets the last dots reach the cell.
+- **Mixing** has two parts. For the first 60 %, the volume is linear in time, the pressure follows
+  P = Pinj·(Vinj/V)^γ (with γ fitted to land exactly on the new saturation pressure) and the gas
+  dissolves in proportion to the pressure rise. For the rest, the single liquid compresses with the
+  workbench's constant compressibility up to 6,000 psia.
+- **Measuring** retraces that single-phase path back down to the saturation pressure, where the
+  first bubble appears.
+
+**Approximations (labelled on the page):**
+
+- The oil and numbers are illustrative, with a generic injection gas and only three portions.
+  Real tests use a specific gas (for example CO₂ or a hydrocarbon gas), often more portions, and
+  also measure densities.
+- The injected gas is drawn sitting on top and does not dissolve until the cell is mixed.
+- The pressure path while the gas dissolves is a fit, and dissolution is drawn linearly in the
+  pressure rise. Above saturation the liquid uses one constant compressibility.
+- A single oversized bubble stands in for the slope change the lab actually reads (see the CCE
+  story).
+- The rocking is schematic and time is compressed. Gas is counted in illustrative units per 100
+  units of original oil, not moles, and the dots are a ledger, not molecules.
+- This example stays on the bubble-point branch. It reaches no maximum, so it shows no dew points
+  and no MMP.
+
+`SwellStoryModelTests` checks, at 0/25/50/75/100 % of every scene:
+
+- scene order, portions and groups;
+- one moving step per moving scene, and progress and input clamping;
+- portions that match the workbench, including the injected gas volume;
+- a fixed temperature, and material that never leaves the cell;
+- constant-pressure injection that delivers the whole portion by 70 % of the motion;
+- monotonic mixing that reaches a single liquid exactly at the saturation pressure, then 6,000 psia;
+- a monotonic CCE down to the saturation pressure, with the first bubble only at its end;
+- a bubble point and swollen size that rise with every portion;
+- continuity between scenes, narrated unit counts and singular/plural narration.
+
 ## Original CCE demo
 
 The standalone `/cce-demo` page is an interactive teaching illustration of a constant composition
@@ -354,7 +422,9 @@ local static assets, run once from the repository root before starting or publis
 npm install --prefix tools/cce-3d
 ```
 
-This writes `src/AgenticLab.Web/wwwroot/vendor/three/three.module.js`, `three.core.js` and `LICENSE.txt`. Include those
+This writes the upstream minified builds `src/AgenticLab.Web/wwwroot/vendor/three/three.module.min.js` and
+`three.core.min.js`, plus `LICENSE.txt`, and removes unminified copies left by older versions of the script.
+Only the minified builds are vendored, so code scanning treats them as third-party library code. Include those
 files and the generated npm lockfile when distributing this feature; normal .NET build and startup do
 not invoke npm or fetch dependencies. If the assets or WebGL are unavailable, each page reports that
 the 3D view could not load and retains the original 2D illustration and controls. It does not silently
@@ -405,9 +475,9 @@ Tests in `PvtExperimentsTests` cover the distinct operation orders, material tra
 temperature constraints, CVD's return to Vref, full gas removal in DLE/MSST, swelling's CCE
 measurements, gas-law consistency of the transferred amounts, and bounded display values.
 `CceExperimentModelTests` cover the pressure/volume round trip, continuity at the bubble point,
-the slope change across it, and the oil volume below it. Run these together with the four guided-story
+the slope change across it, and the oil volume below it. Run these together with the five guided-story
 model test sets:
 
 ```sh
-dotnet test tests/AgenticLab.Web.Tests/AgenticLab.Web.Tests.csproj --filter "FullyQualifiedName~PvtExperimentsTests|FullyQualifiedName~CceExperimentModelTests|FullyQualifiedName~CvdStoryModelTests|FullyQualifiedName~CceStoryModelTests|FullyQualifiedName~DleStoryModelTests|FullyQualifiedName~MsstStoryModelTests"
+dotnet test tests/AgenticLab.Web.Tests/AgenticLab.Web.Tests.csproj --filter "FullyQualifiedName~PvtExperimentsTests|FullyQualifiedName~CceExperimentModelTests|FullyQualifiedName~CvdStoryModelTests|FullyQualifiedName~CceStoryModelTests|FullyQualifiedName~DleStoryModelTests|FullyQualifiedName~MsstStoryModelTests|FullyQualifiedName~SwellStoryModelTests"
 ```
