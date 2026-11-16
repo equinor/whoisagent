@@ -1,0 +1,394 @@
+@page "/pvt/separator/story"
+@rendermode InteractiveServer
+@using AgenticLab.Web.Pvt
+@inherits StoryTourPage
+
+<PageTitle>The separator test story · Agentic Lab</PageTitle>
+
+<div class="story-page">
+    <AppHeader Title="Agentic Lab" Context="PVT story">
+        <a class="header-link" href="/">Live flow</a>
+        <a class="header-link" href="/learn">Agent guide</a>
+    </AppHeader>
+    <PvtNavigation ActiveId="separator-story" />
+    <main class="story-main">
+        <header class="intro">
+            <p class="eyebrow">MSST / guided story for newcomers</p>
+            <h2>How much oil reaches the tank?</h2>
+            <p class="lede">
+                A multi-stage separator test (MSST) copies the trip oil makes from the well, through separators, to the stock tank.
+                At every stop it is cooler, the squeeze is lower, and the gas that comes out is sent away. Go one step at a time with
+                <strong>Next</strong>: each step says one thing and highlights where to look.
+            </p>
+            <p class="links">
+                Already know the basics? <a href="/pvt/separator">Drive the MSST cell yourself</a>, or compare with a test that stays hot:
+                <a href="/pvt/dle/story">the DLE story</a>.
+            </p>
+        </header>
+
+        <section class="story" aria-label="Guided separator test tour">
+            <ul class="honesty-tags" aria-label="What to keep in mind">
+                <li>Example fluid, not lab data</li>
+                <li>Sped up: real stages take hours</li>
+                <li>One cell plays every stop</li>
+                <li>Drawing, not to scale</li>
+            </ul>
+
+            <StoryChapters Chapters="ChapterNames" Current="@ChapterIndex" OnChapter="GoToChapter"
+                           Step="@(StepIndex + 1)" StepCount="@StepCount"
+                           SubSteps="@SubSteps" CurrentSubStep="@CurrentSubStep" SubStepsLabel="@SubStepsLabel"
+                           OnSubStep="GoToSubStep" />
+
+            <svg class="field" viewBox="0 0 640 124" role="img" aria-label="@FieldDescription">
+                @* Well head on the ground, then the flow line to the first separator. *@
+                <path d="M8 96 H80" class="ground" />
+                <rect x="39" y="42" width="10" height="54" class="well @(ActiveStop == 0 ? "active" : "")" />
+                <rect x="31" y="54" width="26" height="8" rx="2" class="well @(ActiveStop == 0 ? "active" : "")" />
+                <rect x="35" y="36" width="18" height="6" rx="1.5" class="well @(ActiveStop == 0 ? "active" : "")" />
+                <path d="M49 74 H120" class="flow-line @(Scene.Phase == MsstStoryPhase.Intro ? "active" : "")" />
+                <path d="M116 69 L122 74 L116 79" class="flow-head" />
+                <text x="8" y="106" class="stop-name @(ActiveStop == 0 ? "active" : "")">well</text>
+                <text x="8" y="118" class="fine">@($"{PsiaText(MsstStoryModel.Stages[0].PressurePsia)} psia · {F(MsstStoryModel.Stages[0].TemperatureC, "0")} °C")</text>
+
+                @for (var stop = 1; stop <= MsstStoryModel.StageCount; stop++)
+                {
+                    var stage = MsstStoryModel.Stages[stop];
+                    var x = FieldX[stop];
+                    var isTank = stop == MsstStoryModel.StageCount;
+                    var active = ActiveStop == stop ? "active" : "";
+                    var venting = IsWithdrawing && Scene.Stage == stop ? "active" : "";
+                    var gasTop = isTank ? 28.0 : 50.0;
+                    <g>
+                        @if (isTank)
+                        {
+                            <path d="@($"M{F(x - 35)} 40 L{F(x)} 28 L{F(x + 35)} 40 Z")" class="vessel @active" />
+                            <rect x="@F(x - 35)" y="40" width="70" height="54" rx="3" class="vessel @active" />
+                            <rect x="@F(x - 31)" y="64" width="62" height="27" rx="2" class="mini-oil" />
+                        }
+                        else
+                        {
+                            <rect x="@F(x - 49)" y="50" width="98" height="34" rx="17" class="vessel @active" />
+                            <rect x="@F(x - 43)" y="68" width="86" height="13" rx="6" class="mini-oil" />
+                            <path d="@($"M{F(x + 49)} 74 H{F(FieldX[stop + 1] - (stop + 1 == MsstStoryModel.StageCount ? 37 : 51))}")"
+                                  class="flow-line @(Scene.Phase == MsstStoryPhase.Intro ? "active" : "")" />
+                            <path d="@($"M{F(FieldX[stop + 1] - (stop + 1 == MsstStoryModel.StageCount ? 41 : 55))} 69 l6 5 l-6 5")" class="flow-head" />
+                        }
+                        <path d="@($"M{F(x)} {F(gasTop)} V{F(gasTop - 22)}")" class="gas-line @venting" />
+                        <path d="@($"M{F(x - 5)} {F(gasTop - 16)} L{F(x)} {F(gasTop - 22)} L{F(x + 5)} {F(gasTop - 16)}")" class="gas-head" />
+                        <text x="@F(x + 7)" y="@F(gasTop - 12)" class="fine gas-text">gas</text>
+                        @if (ActiveStop == stop)
+                        {
+                            <g>
+                                <text x="@F(x)" y="@(isTank ? "58" : "64")" text-anchor="middle" class="now">NOW</text>
+                            </g>
+                        }
+                        <text x="@F(x)" y="106" text-anchor="middle" class="stop-name @active">@stage.Name</text>
+                        <text x="@F(x)" y="118" text-anchor="middle" class="fine">@($"{PsiaText(stage.PressurePsia)} psia · {F(stage.TemperatureC, "0.#")} °C")</text>
+                    </g>
+                }
+
+                <text x="514" y="44" class="note">Each stop:</text>
+                <text x="514" y="58" class="note">less squeeze,</text>
+                <text x="514" y="72" class="note">cooler, and its</text>
+                <text x="514" y="86" class="note">gas sent away.</text>
+                @if (FieldSpotlight is { } fieldSpot)
+                {
+                    <rect x="@F(fieldSpot.X)" y="@F(fieldSpot.Y)" width="@F(fieldSpot.Width)" height="@F(fieldSpot.Height)" rx="10" class="spotlight" />
+                }
+            </svg>
+
+            <div class="story-grid">
+                <figure class="cell-figure">
+                    <svg class="cell" viewBox="0 0 640 430" role="img" aria-label="@CellDescription">
+                        <defs>
+                            <linearGradient id="msst-story-glass" x1="0" x2="1">
+                                <stop offset="0%" stop-color="#dce8e4" />
+                                <stop offset="30%" stop-color="#fafcf9" />
+                                <stop offset="100%" stop-color="#dce8e4" />
+                            </linearGradient>
+                        </defs>
+
+                        @* Pressure gauge: stretched near zero (angle ∝ √P); the tick labels are true psia. *@
+                        <text x="@F(GaugeX)" y="34" text-anchor="middle" class="label">PRESSURE (squeeze)</text>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="62" class="gauge-face" />
+                        @foreach (var tick in GaugeTicks)
+                        {
+                            var angle = GaugeAngle(tick);
+                            var inner = GaugePoint(angle, 50);
+                            var outer = GaugePoint(angle, 58);
+                            <g>
+                                <line x1="@F(inner.X)" y1="@F(inner.Y)" x2="@F(outer.X)" y2="@F(outer.Y)" class="gauge-tick" />
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="@F(GaugeY + 28)" text-anchor="middle" class="fine">psia</text>
+                        <text x="@F(GaugeX)" y="@F(GaugeY + 75)" text-anchor="middle" class="fine">dial stretched near 0</text>
+                        <g class="needle" style="@($"transform: translate({F(GaugeX)}px, {F(GaugeY)}px) rotate({F(NeedleAngle, "0.00")}deg)")">
+                            <line x1="0" y1="8" x2="0" y2="-50" />
+                        </g>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="5" class="needle-hub" />
+                        @* Numbers drawn over the needle with a halo, so the reading under the needle stays legible. *@
+                        @foreach (var tick in GaugeTicks)
+                        {
+                            var label = GaugePoint(GaugeAngle(tick), 39);
+                            <g>
+                                <text x="@F(label.X)" y="@F(label.Y + 3)" text-anchor="middle" class="gauge-number">@tick.ToString("0", Inv)</text>
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="205" text-anchor="middle" class="reading">@PressureText psia</text>
+                        <text x="@F(GaugeX)" y="220" text-anchor="middle" class="fine @(Scene.Phase == MsstStoryPhase.Withdraw || IsExpanding ? "emphasis" : "")">@PressureNote</text>
+
+                        @* Thermometer: it moves in this test, falling together with the pressure at each stop. *@
+                        <text x="@F(GaugeX)" y="246" text-anchor="middle" class="label">TEMPERATURE</text>
+                        <rect x="106" y="256" width="12" height="78" rx="6" class="thermo-tube" />
+                        <rect x="109" y="@F(334 - ThermoFillHeight)" width="6" height="@F(ThermoFillHeight)" class="thermo-fill" />
+                        <circle cx="112" cy="338" r="11" class="thermo-bulb" />
+                        <text x="134" y="300" class="reading">@TemperatureText °C</text>
+                        <text x="136" y="318" class="fine @(IsExpanding ? "emphasis" : "")">@TemperatureNote</text>
+
+                        @* Material ledger: where the 100 units are. Gas leaves the cell only through the valve. *@
+                        <text x="40" y="374" class="label">WHERE THE 100 UNITS ARE</text>
+                        <rect x="40" y="382" width="150" height="12" rx="3" class="bar-track" />
+                        <rect x="40" y="382" width="@F(MsstStoryModel.OilDots * 1.5)" height="12" class="bar-oil" />
+                        <rect x="@F(40 + MsstStoryModel.OilDots * 1.5)" y="382" width="@F((MsstStoryModel.GasDots - State.RemovedDots) * 1.5)" height="12" class="bar-gas" />
+                        <rect x="@F(190 - State.RemovedDots * 1.5)" y="382" width="@F(State.RemovedDots * 1.5)" height="12" class="bar-bottle" />
+                        <text x="40" y="412" class="reading small">@(100 - State.RemovedDots) in cell · @State.RemovedDots in bottles</text>
+
+                        @* Cell: oil (with any bubbles still inside it) at the bottom, settled gas on top *@
+                        <rect x="244" y="40" width="152" height="352" rx="10" class="cell-wall" />
+                        <rect x="252" y="@F(FluidTopY)" width="136" height="@F(Math.Max(0, CapHeight))" class="gas-cap" />
+                        <rect x="252" y="@F(CapBottomY)" width="136" height="@F(CellBottomY - CapBottomY)" class="oil" />
+                        <rect x="252" y="@F(CapBottomY - .75)" width="136" height="1.5" class="meniscus @(CapHeight > .5 ? "" : "hidden")" />
+
+                        <g class="bubbles" aria-hidden="true">
+                            @foreach (var bubble in Bubbles())
+                            {
+                                <circle @key="bubble.Key" r="4.6" class="bubble-ring"
+                                        style="@($"transform: translate({F(bubble.X)}px, {F(bubble.Y)}px); opacity: {F(bubble.Opacity, "0.00")}")" />
+                            }
+                        </g>
+                        @if (ShowMolecules)
+                        {
+                            <g class="molecules" aria-hidden="true">
+                                @foreach (var dot in CellDots())
+                                {
+                                    <circle @key="dot.Key" r="@(dot.Gas ? "2.2" : "2.8")" class="@(dot.Gas ? "gas-dot" : "oil-dot")"
+                                            style="@($"transform: translate({F(dot.X)}px, {F(dot.Y)}px)")" />
+                                }
+                            </g>
+                        }
+
+                        @if (CapHeight > 16)
+                        {
+                            <g>
+                                <text x="262" y="@F(FluidTopY + 14)" class="phase-label gas-label">GAS</text>
+                            </g>
+                        }
+                        <text x="404" y="@F(CellBottomY - 4)" class="phase-label oil-label">OIL</text>
+
+                        <line x1="226" y1="@F(StartY)" x2="414" y2="@F(StartY)" class="vb-line" />
+                        <text x="238" y="@F(StartY - 6)" text-anchor="end" class="fine">start size</text>
+                        @if (ShowTankLine)
+                        {
+                            <g>
+                                <line x1="226" y1="@F(TankY)" x2="414" y2="@F(TankY)" class="tank-line" />
+                                <text x="238" y="@F(TankY + 12)" text-anchor="end" class="fine">tank oil</text>
+                            </g>
+                        }
+
+                        @if (ShowRuler)
+                        {
+                            <g class="ruler">
+                                <path d="@($"M398 {F(OilTopY)} h6 V{F(CellBottomY)} h-6")" />
+                                <text x="410" y="@F(OilTopY + 12)" class="emphasis-text">@($"×{F(State.LiquidVolume, "0.00")}")</text>
+                                <text x="410" y="@F(OilTopY + 24)" class="fine">of start</text>
+                            </g>
+                        }
+
+                        @* Piston, with the outlet valve on top *@
+                        <g class="piston" style="@($"transform: translateY({F(PistonTopY)}px)")">
+                            <path d="M320 -160 V0" class="piston-rod" />
+                            <rect x="248" y="0" width="144" height="14" rx="3" class="piston-head" />
+                            <path d="M372 0 V-9" class="pipe" />
+                            <circle cx="372" cy="-16" r="7" class="valve @(State.ValveOpen ? "open" : "")" />
+                            <line x1="@(State.ValveOpen ? "372" : "365")" y1="@(State.ValveOpen ? "-23" : "-16")"
+                                  x2="@(State.ValveOpen ? "372" : "379")" y2="@(State.ValveOpen ? "-9" : "-16")" class="valve-handle" />
+                        </g>
+                        <text x="400" y="@F(PistonTopY + 11)" class="fine @(State.ValveOpen ? "emphasis" : "")">@ValveText</text>
+                        @if (IsExpanding)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 8)} V{F(PistonTopY - 42)} M283 {F(PistonTopY - 34)} L290 {F(PistonTopY - 42)} L297 {F(PistonTopY - 34)}")" />
+                                <text x="282" y="@F(PistonTopY - 28)" text-anchor="end" class="fine">more room,</text>
+                                <text x="282" y="@F(PistonTopY - 16)" text-anchor="end" class="fine">cooler</text>
+                            </g>
+                        }
+                        else if (IsWithdrawing)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 42)} V{F(PistonTopY - 8)} M283 {F(PistonTopY - 16)} L290 {F(PistonTopY - 8)} L297 {F(PistonTopY - 16)}")" />
+                                <text x="282" y="@F(PistonTopY - 22)" text-anchor="end" class="fine">push gas out</text>
+                            </g>
+                        }
+                        else if (IsSettling)
+                        {
+                            <g class="motion-cue">
+                                <text x="240" y="@F(Math.Max(56, (CapBottomY + CellBottomY) / 2))" text-anchor="end" class="fine">resting:</text>
+                                <text x="240" y="@F(Math.Max(68, (CapBottomY + CellBottomY) / 2 + 12))" text-anchor="end" class="fine">bubbles rise</text>
+                            </g>
+                        }
+
+                        @* Gas bottles: one per stop, so each stop's gas is counted separately. *@
+                        <path d="@HosePath" class="hose @(IsWithdrawing ? "flowing" : "")" />
+                        @for (var stage = 1; stage <= MsstStoryModel.StageCount; stage++)
+                        {
+                            var x = BottleX[stage - 1];
+                            var units = MsstStoryModel.RoundUnits(MsstStoryModel.StageUnits(stage));
+                            <g class="bottle-group @(stage == HoseStage && Scene.Phase is not MsstStoryPhase.Intro ? "current" : "")">
+                                <rect x="@F(x - 8)" y="@F(BottleNeckTopY)" width="16" height="@F(BottleBodyTopY - BottleNeckTopY + 2)" rx="2" class="gas-bottle" />
+                                <rect x="@F(x - BottleHalfWidth)" y="@F(BottleBodyTopY)" width="@F(BottleHalfWidth * 2)" height="@F(BottleBottomY - BottleBodyTopY)" rx="6" class="gas-bottle" />
+                                @if (ShowMolecules)
+                                {
+                                    <g aria-hidden="true">
+                                        @foreach (var dot in BottleDotPositions(stage))
+                                        {
+                                            <circle cx="@F(dot.X)" cy="@F(dot.Y)" r="2.2" class="gas-dot" />
+                                        }
+                                    </g>
+                                }
+                                else
+                                {
+                                    <rect x="@F(x - BottleHalfWidth + 3)" y="@F(BottleBottomY - 3 - BottleFillHeight(stage))" width="@F(BottleHalfWidth * 2 - 6)"
+                                          height="@F(BottleFillHeight(stage))" rx="3" class="bottle-fill" />
+                                }
+                                <text x="@F(x)" y="316" text-anchor="middle" class="stop-name">@MsstStoryModel.Stages[stage].ShortName</text>
+                                <text x="@F(x)" y="332" text-anchor="middle" class="reading small">@($"{State.BottleDots(stage)}/{units}")</text>
+                            </g>
+                        }
+                        <text x="548" y="350" text-anchor="middle" class="label">GAS FROM EACH STOP</text>
+                        @if (ShowLabCheck)
+                        {
+                            <g class="lab-check">
+                                <rect x="452" y="356" width="180" height="62" rx="6" />
+                                <text x="460" y="370" class="fine">The lab checks each gas:</text>
+                                <text x="460" y="383" class="fine">· how much (at 60 °F)</text>
+                                <text x="460" y="396" class="fine">· how heavy (gravity)</text>
+                                <text x="460" y="409" class="fine">and the tank oil's density</text>
+                            </g>
+                        }
+                        <text x="320" y="424" text-anchor="middle" class="fine">schematic · 1 dot = 1 unit of material, not a real molecule</text>
+                        @if (CellSpotlight is { } cellSpot)
+                        {
+                            <rect x="@F(cellSpot.X)" y="@F(cellSpot.Y)" width="@F(cellSpot.Width)" height="@F(cellSpot.Height)" rx="10" class="spotlight" />
+                        }
+                    </svg>
+                    <div class="key" aria-hidden="true">
+                        <span class="key-oil">Oil (liquid)</span><span class="key-gas">Free gas</span><span class="key-bubble">Bubble</span>
+                        @if (ShowMolecules)
+                        {
+                            <span class="key-oil-dot">oil (1 unit)</span><span class="key-gas-dot">gas (1 unit)</span>
+                        }
+                        <span class="key-vb">Dashed: starting oil size</span>
+                    </div>
+                </figure>
+
+                <aside class="side">
+                    <StoryTourCard Eyebrow="@ChapterLabel" Title="@Scene.Title" Text="@Step.Cue.Text" IsKeyIdea="@Step.Cue.IsKeyIdea"
+                                   StepIndex="@StepIndex" StepCount="@StepCount" IsLast="@IsLastStep" LookAt="@FocusLabel"
+                                   Moving="@Moving" CanReplay="@CanReplayMotion"
+                                   OnBack="Back" OnNext="Next" OnReplay="ReplayMotion"
+                                   ShowMolecules="@ShowMolecules" OnToggleMolecules="ToggleMolecules"
+                                   ShowScience="@ShowScience" OnToggleScience="ToggleScience"
+                                   ScienceNote="@Scene.ScienceNote" ReducedMotion="@ReducedMotion" />
+
+                    <figure class="graph-figure @(Focus == MsstFocus.Graph ? "focus" : "")">
+                        <figcaption>Oil size at each stop: what we write down</figcaption>
+                        <svg class="graph" viewBox="0 0 320 220" role="img" aria-label="@GraphDescription">
+                            @for (var k = 0; k <= 5; k++)
+                            {
+                                var size = .6 + k * .1;
+                                <g>
+                                    <line x1="56" y1="@F(GraphY(size))" x2="272" y2="@F(GraphY(size))" class="grid" />
+                                    <text x="50" y="@F(GraphY(size) + 3)" text-anchor="end" class="tick">@F(size, "0.0")</text>
+                                </g>
+                            }
+                            @for (var stop = 0; stop <= MsstStoryModel.StageCount; stop++)
+                            {
+                                var stage = MsstStoryModel.Stages[stop];
+                                <g>
+                                    <text x="@F(GraphX(stop))" y="184" text-anchor="middle" class="tick">@stage.ShortName</text>
+                                    <text x="@F(GraphX(stop))" y="195" text-anchor="middle" class="tick faint">@PsiaText(stage.PressurePsia)</text>
+                                </g>
+                            }
+                            <path d="M56 18 V170 H272" class="axis" />
+                            <text x="164" y="212" text-anchor="middle" class="axis-label">Stop (and its psia) → the oil moves this way</text>
+                            <text x="14" y="94" transform="rotate(-90 14 94)" text-anchor="middle" class="axis-label">Oil size (× start)</text>
+                            @if (State.RecordedPoints.Count > 1)
+                            {
+                                <polyline points="@RecordedPolyline" class="connector" />
+                            }
+                            @foreach (var point in State.RecordedPoints)
+                            {
+                                <circle cx="@F(GraphX(point.Stop))" cy="@F(GraphY(point.OilVolume))" r="4.5" class="point" />
+                            }
+                            @if (BoVisible)
+                            {
+                                <g class="bo">
+                                    <line x1="@F(GraphX(MsstStoryModel.StageCount) + 14)" y1="@F(GraphY(1))"
+                                          x2="@F(GraphX(MsstStoryModel.StageCount) + 14)" y2="@F(GraphY(MsstStoryModel.StockTankOilVolume))" class="bo-bracket" />
+                                    <line x1="56" y1="@F(GraphY(1))" x2="@F(GraphX(MsstStoryModel.StageCount) + 18)" y2="@F(GraphY(1))" class="bo-guide" />
+                                    <text x="@F(GraphX(MsstStoryModel.StageCount) - 6)" y="@F(GraphY(1) - 18)" text-anchor="end" class="tick emphasis-tick">@($"Bo = 1 ÷ {F(MsstStoryModel.StockTankOilVolume, "0.00")}")</text>
+                                    <text x="@F(GraphX(MsstStoryModel.StageCount) - 6)" y="@F(GraphY(1) - 6)" text-anchor="end" class="tick emphasis-tick">@($"≈ {F(MsstStoryModel.Bo, "0.00")}")</text>
+                                </g>
+                            }
+                            @if (ShowLiveMarker)
+                            {
+                                <g class="live">
+                                    <circle cx="@F(GraphX(State.StopPosition))" cy="@F(GraphY(State.LiquidVolume))" r="6" />
+                                    <text x="@F(LiveLabelX)" y="@F(GraphY(State.LiquidVolume) + 18)" text-anchor="@LiveLabelAnchor" class="tick">now (not written yet)</text>
+                                </g>
+                            }
+                        </svg>
+                    </figure>
+                </aside>
+            </div>
+
+            <dl class="readings">
+                <div><dt>Pressure</dt><dd>@PressureText <small>psia</small></dd></div>
+                <div><dt>Temperature</dt><dd>@TemperatureText <small>°C</small></dd></div>
+                <div><dt>Oil size</dt><dd>@F(State.LiquidVolume, "0.000") <small>× start</small></dd></div>
+                <div><dt>Free gas in cell</dt><dd>@State.FreeDots <small>units</small></dd></div>
+                <div><dt>Gas still in oil</dt><dd>@State.DissolvedDots <small>units</small></dd></div>
+                <div><dt>Gas in bottles</dt><dd>@State.RemovedDots <small>of @MsstStoryModel.GasDots</small></dd></div>
+            </dl>
+        </section>
+
+        <section class="glossary" aria-labelledby="glossary-heading">
+            <h3 id="glossary-heading">Words to know</h3>
+            <dl>
+                <div><dt>Separator</dt><dd>A big steel vessel at the surface where oil and gas from a well are allowed to part. Gas leaves from the top, oil from the bottom.</dd></div>
+                <div><dt>Stock tank</dt><dd>The last stop: a tank at about atmospheric pressure where the oil is stored and sold. Its oil is called stock-tank oil.</dd></div>
+                <div><dt>Standard conditions</dt><dd>14.7 psia and 60 °F (15.6 °C), the conditions used to report gas and oil volumes so they can be compared.</dd></div>
+                <div><dt>Bubble point</dt><dd>The pressure where the first bubble of gas comes out of an oil at a given temperature. Separator tests normally start here.</dd></div>
+                <div><dt>Bo</dt><dd>Oil formation volume factor: oil volume underground divided by the stock-tank oil volume it becomes. Usually above 1.</dd></div>
+                <div><dt>GOR</dt><dd>Gas–oil ratio: gas volume at standard conditions per stock-tank barrel of oil. Each separator gives one; their sum is the solution GOR.</dd></div>
+                <div><dt>Gas gravity</dt><dd>How heavy a gas is compared with air. Measured for the gas from each separator.</dd></div>
+                <div><dt>API gravity</dt><dd>An oil-industry scale for oil density: the lighter the oil, the higher the number. Measured for the stock-tank oil.</dd></div>
+                <div><dt>Differential liberation</dt><dd>A different test (DLE) that stays at reservoir temperature and removes gas in many steps. Separator results are used to adjust it.</dd></div>
+            </dl>
+        </section>
+
+        <footer class="model-note">
+            <strong>What is exact and what is simplified.</strong>
+            The procedure follows a real separator test: one cell takes the oil through each stage's pressure and temperature, all free gas
+            is removed at every stage, and only the liquid goes on. The three stages use the same illustrative numbers as the
+            <a href="/pvt/separator">MSST workbench</a>, not measured data or a phase-equilibrium calculation. The oil is taken to start
+            saturated at @PsiaText(MsstStoryModel.ReservoirPsia) psia; an undersaturated oil would first expand with no bubbles. During a
+            change of stage the cell is drawn expanding and cooling at the same time: the pressure follows a smooth fitted path, the
+            temperature changes evenly and the gas released follows the pressure drop. The stock tank is shown at standard conditions
+            (14.7 psia, 60 °F). Gas is counted in units, not scf/STB, and gas gravity and oil density are named, not calculated. The
+            pressure dial is stretched near zero so low pressures stay visible. Dots and bubbles are drawings: the readings and the graph
+            are the quantities to trust.
+            <a href="https://wiki.whitson.com/phase_behavior/pvt_exp/lab_MSS/" target="_blank" rel="noopener noreferrer">Procedure reference: Whitson wiki (opens in a new tab)</a>.
+        </footer>
+    </main>
+</div>

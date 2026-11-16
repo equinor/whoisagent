@@ -1,0 +1,376 @@
+@page "/pvt/cce/story"
+@rendermode InteractiveServer
+@using AgenticLab.Web.Pvt
+@inherits StoryTourPage
+
+<PageTitle>The CCE story · Agentic Lab</PageTitle>
+
+<div class="story-page">
+    <AppHeader Title="Agentic Lab" Context="PVT story">
+        <a class="header-link" href="/">Live flow</a>
+        <a class="header-link" href="/learn">Agent guide</a>
+    </AppHeader>
+    <PvtNavigation ActiveId="cce-story" />
+    <main class="story-main">
+        <header class="intro">
+            <p class="eyebrow">CCE / guided story for newcomers</p>
+            <h2>When does the gas come out?</h2>
+            <p class="lede">
+                A constant composition expansion (CCE) gives an oil sample more and more room in a closed cell, to find the
+                pressure where gas starts to bubble out of it. Go one step at a time with <strong>Next</strong>: each step says
+                one thing and highlights where to look.
+            </p>
+            <p class="links">
+                Already know the basics? <a href="/cce-demo">Drive the CCE cell yourself</a>, or see tests that let gas out:
+                <a href="/pvt/cvd/story">the CVD story</a> (gas condensate), <a href="/pvt/dle/story">the DLE story</a> (black oil)
+                and <a href="/pvt/separator/story">the MSST story</a> (well to tank).
+            </p>
+        </header>
+
+        <section class="story" aria-label="Guided CCE tour">
+            <ul class="honesty-tags" aria-label="What to keep in mind">
+                <li>Example fluid, not lab data</li>
+                <li>Sped up: real steps take hours</li>
+                <li>@CceStoryModel.StepCount steps; real tests use more</li>
+                <li>Drawing, not to scale</li>
+            </ul>
+
+            <StoryChapters Chapters="ChapterNames" Current="@ChapterIndex" OnChapter="GoToChapter"
+                           Step="@(StepIndex + 1)" StepCount="@StepCount"
+                           SubSteps="@SubSteps" CurrentSubStep="@CurrentSubStep" SubStepsLabel="@($"Parts of step {Scene.Step}")"
+                           OnSubStep="GoToSubStep" />
+
+            @if (ShowReservoir)
+            {
+            <svg class="reservoir" viewBox="0 0 640 120" role="img"
+                 aria-label="Analogy: reservoir rock is like a hard sponge whose pores hold oil with gas dissolved in it, like soda with the cap on. A sample goes to a closed lab cell.">
+                <rect x="16" y="12" width="234" height="92" rx="14" class="rock" />
+                @foreach (var grain in RockGrains)
+                {
+                    <circle cx="@F(grain.X)" cy="@F(grain.Y)" r="12.5" class="grain" />
+                }
+                @foreach (var pore in RockPores)
+                {
+                    <circle cx="@F(pore.X)" cy="@F(pore.Y)" r="7" class="pore-oil" />
+                    @if (Scene.Phase == CceStoryPhase.Summary)
+                    {
+                        <circle cx="@F(pore.X + 1.5)" cy="@F(pore.Y - 2)" r="3" class="pore-gas" />
+                    }
+                }
+                <text x="133" y="116" text-anchor="middle" class="fine">reservoir rock: a hard sponge, deep underground</text>
+                <path d="M256 58 H290" class="sample-arrow @(Scene.Phase == CceStoryPhase.Intro ? "active" : "")" />
+                <path d="M286 52 L294 58 L286 64" class="sample-head" />
+                <text x="275" y="46" text-anchor="middle" class="fine">sample</text>
+                <rect x="304" y="30" width="30" height="58" rx="6" class="bottle" />
+                <rect x="312" y="22" width="14" height="10" rx="2" class="bottle" />
+                <rect x="308" y="38" width="22" height="46" rx="3" class="mini-oil" />
+                <path d="M346 58 H386" class="sample-arrow @(Scene.Phase == CceStoryPhase.Intro ? "active" : "")" />
+                <path d="M382 52 L390 58 L382 64" class="sample-head" />
+                <rect x="402" y="22" width="36" height="74" rx="5" class="mini-cell" />
+                <rect x="406" y="40" width="28" height="52" class="mini-oil" />
+                <text x="420" y="116" text-anchor="middle" class="fine">closed cell, @F(CceStoryModel.TemperatureC, "0") °C</text>
+                @* Soda analogy: with the cap on, the gas is dissolved and no bubbles are visible. *@
+                <rect x="466" y="14" width="18" height="6" rx="1.5" class="soda-cap" />
+                <rect x="468" y="20" width="14" height="12" class="soda-glass" />
+                <rect x="462" y="30" width="26" height="62" rx="6" class="soda-glass" />
+                <rect x="465" y="40" width="20" height="49" rx="3" class="soda" />
+                <text x="475" y="104" text-anchor="middle" class="fine">cap on</text>
+                @* Short lines: the monospace text must end inside the 640-unit viewBox. *@
+                <text x="500" y="34" class="note">Like soda with the</text>
+                <text x="500" y="49" class="note">cap on: the gas hides</text>
+                <text x="500" y="64" class="note">in the liquid.</text>
+                <text x="500" y="84" class="fine">Less squeeze lets it</text>
+                <text x="500" y="96" class="fine">out as bubbles.</text>
+                @if (ReservoirSpotlight is { } reservoirSpot)
+                {
+                    <rect x="@F(reservoirSpot.X)" y="@F(reservoirSpot.Y)" width="@F(reservoirSpot.Width)" height="@F(reservoirSpot.Height)" rx="10" class="spotlight" />
+                }
+            </svg>
+            }
+
+            <div class="story-grid">
+                <figure class="cell-figure">
+                    <svg class="cell" viewBox="0 0 640 430" role="img" aria-label="@CellDescription">
+                        <defs>
+                            <linearGradient id="cce-story-glass" x1="0" x2="1">
+                                <stop offset="0%" stop-color="#dce8e4" />
+                                <stop offset="30%" stop-color="#fafcf9" />
+                                <stop offset="100%" stop-color="#dce8e4" />
+                            </linearGradient>
+                            <clipPath id="cce-story-lens">
+                                <circle cx="@F(MagnifierX)" cy="@F(MagnifierY)" r="@F(MagnifierRadius)" />
+                            </clipPath>
+                        </defs>
+
+                        @* Pressure gauge *@
+                        <text x="@F(GaugeX)" y="34" text-anchor="middle" class="label">PRESSURE (squeeze)</text>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="62" class="gauge-face" />
+                        @for (var k = 0; k <= 6; k++)
+                        {
+                            var angle = -135 + k * 45.0;
+                            var inner = GaugePoint(angle, 50);
+                            var outer = GaugePoint(angle, 58);
+                            var label = GaugePoint(angle, 40);
+                            <g>
+                                <line x1="@F(inner.X)" y1="@F(inner.Y)" x2="@F(outer.X)" y2="@F(outer.Y)" class="gauge-tick" />
+                                <text x="@F(label.X)" y="@F(label.Y + 3)" text-anchor="middle" class="gauge-number">@k</text>
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="@F(GaugeY + 30)" text-anchor="middle" class="fine">×1,000 psia</text>
+                        <g class="needle" style="@($"transform: translate({F(GaugeX)}px, {F(GaugeY)}px) rotate({F(NeedleAngle, "0.00")}deg)")">
+                            <line x1="0" y1="8" x2="0" y2="-50" />
+                        </g>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="5" class="needle-hub" />
+                        <text x="@F(GaugeX)" y="200" text-anchor="middle" class="reading">@State.PressurePsia.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) psia</text>
+                        <text x="@F(GaugeX)" y="216" text-anchor="middle" class="fine @(IsExpanding ? "emphasis" : "")">@PressureNote</text>
+
+                        @* Locked thermometer: temperature never changes in CCE *@
+                        <text x="@F(GaugeX)" y="246" text-anchor="middle" class="label">TEMPERATURE</text>
+                        <rect x="106" y="256" width="12" height="74" rx="6" class="thermo-tube" />
+                        <rect x="109" y="272" width="6" height="62" class="thermo-fill" />
+                        <circle cx="112" cy="338" r="11" class="thermo-bulb" />
+                        <text x="134" y="300" class="reading">@F(State.TemperatureC, "0") °C</text>
+                        <g class="lock" aria-hidden="true">
+                            <rect x="136" y="314" width="12" height="9" rx="1.5" />
+                            <path d="M139 314 V310 a3 3 0 0 1 6 0 V314" />
+                        </g>
+                        <text x="153" y="322" class="fine">locked</text>
+
+                        @* Material ledger: where the 100 units are. Nothing ever leaves the cell. *@
+                        <text x="40" y="374" class="label">WHERE THE 100 UNITS ARE</text>
+                        <rect x="40" y="382" width="150" height="12" rx="3" class="bar-track" />
+                        <rect x="40" y="382" width="@F((100 - State.ReleasedDots) * 1.5)" height="12" class="bar-oil" />
+                        <rect x="@F(40 + (100 - State.ReleasedDots) * 1.5)" y="382" width="@F(State.ReleasedDots * 1.5)" height="12" class="bar-gas" />
+                        <text x="40" y="412" class="reading small">@(100 - State.ReleasedDots) in oil · @State.ReleasedDots in gas</text>
+
+                        @* Cell: oil (with any bubbles still inside it) at the bottom, settled gas on top *@
+                        <rect x="244" y="40" width="152" height="352" rx="10" class="cell-wall" />
+                        <rect x="252" y="@F(FluidTopY)" width="136" height="@F(Math.Max(0, CapHeight))" class="gas-cap" />
+                        <rect x="252" y="@F(CapBottomY)" width="136" height="@F(CellBottomY - CapBottomY)" class="oil" />
+                        <rect x="252" y="@F(CapBottomY - .75)" width="136" height="1.5" class="meniscus @(CapHeight > .5 ? "" : "hidden")" />
+
+                        <g class="bubbles" aria-hidden="true">
+                            @foreach (var bubble in Bubbles())
+                            {
+                                <circle @key="bubble.Key" r="4.6" class="bubble-ring"
+                                        style="@($"transform: translate({F(bubble.X)}px, {F(bubble.Y)}px); opacity: {F(bubble.Opacity, "0.00")}")" />
+                            }
+                        </g>
+                        @if (ShowMolecules)
+                        {
+                            <g class="molecules" aria-hidden="true">
+                                @foreach (var dot in CellDots())
+                                {
+                                    <circle @key="dot.Key" r="@(dot.Gas ? "2.2" : "2.8")" class="@(dot.Gas ? "gas-dot" : "oil-dot")"
+                                            style="@($"transform: translate({F(dot.X)}px, {F(dot.Y)}px)")" />
+                                }
+                            </g>
+                        }
+
+                        @if (FirstBubbleVisible)
+                        {
+                            <g class="first-bubble">
+                                <circle cx="@F(CellCenterX)" cy="@F(FluidTopY + 8)" r="3.4" class="bubble-ring" />
+                                <path d="@($"M{F(CellCenterX + 6)} {F(FluidTopY + 8)} L404 {F(FluidTopY + 8)}")" class="leader" />
+                                <text x="408" y="@F(FluidTopY + 11)" class="emphasis-text">first tiny bubble</text>
+                            </g>
+                        }
+
+                        @if (CapHeight > 16)
+                        {
+                            <g>
+                                <text x="262" y="@F(FluidTopY + 14)" class="phase-label gas-label">GAS</text>
+                            </g>
+                        }
+                        <text x="404" y="@F(CellBottomY - 4)" class="phase-label oil-label">OIL</text>
+
+                        <line x1="226" y1="@F(VbY)" x2="414" y2="@F(VbY)" class="vb-line" />
+                        <text x="238" y="@F(VbY - 6)" text-anchor="end" class="fine">Vb: bubble-point size</text>
+
+                        @if (ShowBrackets)
+                        {
+                            <g class="bracket">
+                                @if (CapHeight > 8)
+                                {
+                                    <g>
+                                        <path d="@($"M400 {F(FluidTopY + 1)} h6 V{F(CapBottomY - 1)} h-6")" />
+                                        <text x="412" y="@F((FluidTopY + CapBottomY) / 2 + 4)" class="emphasis-text">gas @F(State.GasVolume, "0.00") Vb</text>
+                                    </g>
+                                }
+                                <path d="@($"M400 {F(CapBottomY + 1)} h6 V{F(CellBottomY - 16)}")" />
+                                <text x="412" y="@F((CapBottomY + CellBottomY) / 2)" class="emphasis-text">oil @F(State.LiquidVolume, "0.00") Vb</text>
+                            </g>
+                        }
+
+                        @* Piston, sealed: there is no outlet in CCE *@
+                        <g class="piston" style="@($"transform: translateY({F(PistonTopY)}px)")">
+                            <path d="M320 -160 V0" class="piston-rod" />
+                            <rect x="248" y="0" width="144" height="14" rx="3" class="piston-head" />
+                            <g class="seal">
+                                <rect x="365" y="-14" width="14" height="11" rx="2" />
+                                <path d="M368 -14 V-18 a4 4 0 0 1 8 0 V-14" />
+                            </g>
+                            <text x="384" y="-5" class="fine">sealed</text>
+                        </g>
+                        @if (IsExpanding)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 8)} V{F(PistonTopY - 42)} M283 {F(PistonTopY - 34)} L290 {F(PistonTopY - 42)} L297 {F(PistonTopY - 34)}")" />
+                                <text x="282" y="@F(PistonTopY - 22)" text-anchor="end" class="fine">more room</text>
+                            </g>
+                        }
+                        else if (IsSettling)
+                        {
+                            <g class="motion-cue">
+                                <text x="240" y="@F(Math.Max(56, (CapBottomY + CellBottomY) / 2))" text-anchor="end" class="fine">resting:</text>
+                                <text x="240" y="@F(Math.Max(68, (CapBottomY + CellBottomY) / 2 + 12))" text-anchor="end" class="fine">bubbles rise</text>
+                            </g>
+                        }
+
+                        @if (ShowMagnifier)
+                        {
+                            <g class="magnifier" aria-hidden="true">
+                                <line x1="398" y1="@F(VbY)" x2="486" y2="156" class="leader" />
+                                <g clip-path="url(#cce-story-lens)">
+                                    <rect x="@F(MagnifierX - MagnifierRadius)" y="@F(MagnifierY - MagnifierRadius)" width="@F(2 * MagnifierRadius)" height="@F(2 * MagnifierRadius)" class="lens-back" />
+                                    <rect x="@F(MagnifierX - MagnifierRadius)" y="@F(MagnifiedPistonY)" width="@F(2 * MagnifierRadius)" height="@F(2 * MagnifierRadius)" class="oil lens-fill" />
+                                    <rect x="@F(MagnifierX - MagnifierRadius)" y="@F(MagnifiedPistonY - 40)" width="@F(2 * MagnifierRadius)" height="40" class="piston-head lens-fill" />
+                                    <line x1="@F(MagnifierX - MagnifierRadius)" y1="@F(MagnifierY)" x2="@F(MagnifierX + MagnifierRadius)" y2="@F(MagnifierY)" class="vb-line" />
+                                    <line x1="@F(MagnifierX - MagnifierRadius)" y1="@F(MagnifiedStartY)" x2="@F(MagnifierX + MagnifierRadius)" y2="@F(MagnifiedStartY)" class="start-line" />
+                                    <text x="@F(MagnifierX - 46)" y="@F(MagnifiedStartY - 3)" class="fine">start</text>
+                                    <text x="@F(MagnifierX + 46)" y="@F(MagnifierY - 3)" text-anchor="end" class="fine">Vb</text>
+                                    @if (FirstBubbleVisible)
+                                    {
+                                        <circle cx="@F(MagnifierX)" cy="@F(MagnifierY + 9)" r="5" class="bubble-ring" />
+                                    }
+                                </g>
+                                <circle cx="@F(MagnifierX)" cy="@F(MagnifierY)" r="@F(MagnifierRadius)" class="lens" />
+                                <text x="@F(MagnifierX)" y="190" text-anchor="middle" class="fine">@($"×{F(MagnifierZoom, "0")} zoom at the dashed line")</text>
+                                <text x="@F(MagnifierX)" y="204" text-anchor="middle" class="emphasis-text">oil grew @F(OilGrowthPercent, "0.0")%</text>
+                            </g>
+                        }
+
+                        <text x="320" y="424" text-anchor="middle" class="fine">schematic · 1 dot = 1 unit of material, not a real molecule</text>
+                        @if (CellSpotlight is { } cellSpot)
+                        {
+                            <rect x="@F(cellSpot.X)" y="@F(cellSpot.Y)" width="@F(cellSpot.Width)" height="@F(cellSpot.Height)" rx="10" class="spotlight" />
+                        }
+                    </svg>
+                    <div class="key" aria-hidden="true">
+                        <span class="key-oil">Oil (liquid)</span><span class="key-gas">Free gas</span><span class="key-bubble">Bubble</span>
+                        @if (ShowMolecules)
+                        {
+                            <span class="key-oil-dot">oil (1 unit)</span><span class="key-gas-dot">gas (1 unit)</span>
+                        }
+                        <span class="key-vb">Dashed: size at bubble point, Vb</span>
+                    </div>
+                </figure>
+
+                <aside class="side">
+                    <StoryTourCard Eyebrow="@ChapterLabel" Title="@Scene.Title" Text="@Step.Cue.Text" IsKeyIdea="@Step.Cue.IsKeyIdea"
+                                   StepIndex="@StepIndex" StepCount="@StepCount" IsLast="@IsLastStep" LookAt="@FocusLabel"
+                                   Moving="@Moving" CanReplay="@CanReplayMotion"
+                                   OnBack="Back" OnNext="Next" OnReplay="ReplayMotion"
+                                   ShowMolecules="@ShowMolecules" OnToggleMolecules="ToggleMolecules"
+                                   ShowScience="@ShowScience" OnToggleScience="ToggleScience"
+                                   ScienceNote="@Scene.ScienceNote" ReducedMotion="@ReducedMotion" />
+
+                    <figure class="graph-figure @(Focus == CceFocus.Graph ? "focus" : "")">
+                        <figcaption>Pressure and cell size: what we write down</figcaption>
+                        <svg class="graph" viewBox="0 0 320 220" role="img" aria-label="@GraphDescription">
+                            @for (var k = 0; k <= 5; k++)
+                            {
+                                var psia = k * 1000.0;
+                                <g>
+                                    <line x1="46" y1="@F(GraphY(psia))" x2="302" y2="@F(GraphY(psia))" class="grid" />
+                                    <text x="40" y="@F(GraphY(psia) + 3)" text-anchor="end" class="tick">@k</text>
+                                </g>
+                            }
+                            @foreach (var size in new[] { 1.0, 1.5, 2.0 })
+                            {
+                                <g>
+                                    <text x="@F(GraphX(size))" y="190" text-anchor="middle" class="tick">@F(size, "0.0")</text>
+                                </g>
+                            }
+                            <line x1="@F(GraphX(1))" y1="20" x2="@F(GraphX(1))" y2="176" class="vb-guide" />
+                            <path d="M46 20 V176 H302" class="axis" />
+                            <text x="174" y="208" text-anchor="middle" class="axis-label">Cell size (× Vb)</text>
+                            <text x="12" y="98" transform="rotate(-90 12 98)" text-anchor="middle" class="axis-label">Pressure, ×1,000 psia</text>
+                            <text x="300" y="14" text-anchor="end" class="axis-label">the test moves down and right →</text>
+                            @if (BendReveal >= 1)
+                            {
+                                @foreach (var point in CceStoryModel.DensePoints)
+                                {
+                                    <circle cx="@F(GraphX(point.RelativeVolume))" cy="@F(GraphY(point.PressurePsia))" r="2.4" class="dense" />
+                                }
+                            }
+                            @if (BendReveal >= 2)
+                            {
+                                <polyline points="@AboveLinePoints" class="fit above" />
+                            }
+                            @if (BendReveal >= 3)
+                            {
+                                <polyline points="@BelowLinePoints" class="fit below" />
+                            }
+                            @if (State.RecordedPoints.Count > 1)
+                            {
+                                <polyline points="@RecordedPolyline" class="curve" />
+                            }
+                            @foreach (var point in State.RecordedPoints)
+                            {
+                                <circle cx="@F(GraphX(point.RelativeVolume))" cy="@F(GraphY(point.PressurePsia))" r="4.5" class="point" />
+                            }
+                            @if (BendReveal >= 4)
+                            {
+                                <g class="crossing">
+                                    <line x1="46" y1="@F(GraphY(CceStoryModel.BendCrossing.PressurePsia))" x2="@F(GraphX(CceStoryModel.BendCrossing.RelativeVolume))" y2="@F(GraphY(CceStoryModel.BendCrossing.PressurePsia))" />
+                                    <circle cx="@F(GraphX(CceStoryModel.BendCrossing.RelativeVolume))" cy="@F(GraphY(CceStoryModel.BendCrossing.PressurePsia))" r="6" />
+                                    <text x="@F(GraphX(CceStoryModel.BendCrossing.RelativeVolume) + 12)" y="@F(GraphY(CceStoryModel.BendCrossing.PressurePsia) - 6)" class="tick emphasis-tick">bubble point ≈ @CrossingText psia</text>
+                                </g>
+                            }
+                            @if (ShowLiveMarker)
+                            {
+                                <g class="live">
+                                    <circle cx="@F(GraphX(State.CellVolume))" cy="@F(GraphY(State.PressurePsia))" r="6" />
+                                    <text x="@F(GraphX(State.CellVolume) + 9)" y="@F(GraphY(State.PressurePsia) - 9)" class="tick">now (not written yet)</text>
+                                </g>
+                            }
+                        </svg>
+                    </figure>
+                </aside>
+            </div>
+
+            <dl class="readings">
+                <div><dt>Pressure</dt><dd>@State.PressurePsia.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) <small>psia</small></dd></div>
+                <div><dt>Temperature</dt><dd>@F(State.TemperatureC, "0") <small>°C, fixed</small></dd></div>
+                <div><dt>Cell size</dt><dd>@F(State.CellVolume, "0.000") <small>× Vb</small></dd></div>
+                <div><dt>Oil</dt><dd>@F(State.LiquidVolume, "0.000") <small>× Vb</small></dd></div>
+                <div><dt>Free gas</dt><dd>@F(State.GasVolume, "0.000") <small>× Vb</small></dd></div>
+                <div><dt>Units in gas</dt><dd>@State.ReleasedDots <small>of 100</small></dd></div>
+            </dl>
+        </section>
+
+        <section class="glossary" aria-labelledby="glossary-heading">
+            <h3 id="glossary-heading">Words to know</h3>
+            <dl>
+                <div><dt>Pressure</dt><dd>How hard the fluid is squeezed. Measured here in psia (pounds per square inch, absolute).</dd></div>
+                <div><dt>Bubble point</dt><dd>The pressure where the first bubble of gas comes out of an oil at a given temperature. Also called the saturation pressure.</dd></div>
+                <div><dt>Vb</dt><dd>The oil's volume at the bubble point. Every other cell size is divided by it, giving the relative volume V/Vb.</dd></div>
+                <div><dt>Dissolved gas</dt><dd>Gas mixed into the oil so that it is part of the liquid. It only forms bubbles once the pressure falls below the bubble point.</dd></div>
+                <div><dt>Compressibility</dt><dd>How much a fluid's volume changes when the squeeze changes. Oil is stiff; gas is very squeezable.</dd></div>
+                <div><dt>Constant composition</dt><dd>Nothing enters or leaves the cell, so the overall mix stays the same even when it splits into oil and gas.</dd></div>
+            </dl>
+        </section>
+
+        <footer class="model-note">
+            <strong>What is exact and what is simplified.</strong>
+            The procedure follows a real CCE: constant temperature, a sealed cell, stepwise expansion, and total volume recorded
+            relative to the bubble-point volume. The numbers come from the same illustrative oil model as the
+            <a href="/cce-demo">CCE demo</a>, not measured data or a phase-equilibrium calculation. The gauge shows the equilibrium
+            pressure while the piston moves. How many units of gas leave the oil is a simple straight-line rule chosen to keep the
+            gas sensible; real fluids follow their own solution-gas curve. Dots, bubbles and the @($"×{F(MagnifierZoom, "0")}") magnifier
+            are drawings: the readings and the graph are the quantities to trust.
+            <a href="https://wiki.whitson.com/phase_behavior/pvt_exp/CCE/" target="_blank" rel="noopener noreferrer">Procedure reference: Whitson wiki (opens in a new tab)</a>.
+        </footer>
+    </main>
+</div>

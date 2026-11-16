@@ -56,9 +56,9 @@
                     @{
                         var genIndex = 0;
                         var genCount = Inf.ResponseTokenCount;
-                        // Keep the whole generation reveal roughly constant (≈1–2s) regardless of answer
-                        // length: the per-token stagger shrinks as the answer grows, so a long answer pops
-                        // out faster per token instead of dragging on for many seconds.
+                        // Time-compressed: the whole reveal stays ≈1–2 s whatever the answer length, so the
+                        // per-token stagger shrinks as the answer grows. Real decoding spends roughly
+                        // constant time per token; the UI hint says so.
                         var totalReveal = Math.Clamp(genCount * 0.045, 1.0, 2.0);
                         var stagger = genCount > 0 ? totalReveal / genCount : 0;
                     }
@@ -83,12 +83,18 @@
                                             <span class="inf-cand-num">@candidate.Probability.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
                                         </span>
                                     }
+                                    @{ var rest = Math.Max(0, 1 - token.Candidates.Sum(c => c.Probability)); }
+                                    <span class="inf-cand rest">
+                                        <span class="inf-cand-text">rest of vocabulary</span>
+                                        <span class="inf-cand-bar"><span class="inf-cand-fill" style="width:@((int)Math.Round(rest * 100))%"></span></span>
+                                        <span class="inf-cand-num">@rest.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)</span>
+                                    </span>
                                 </span>
                             }
                         </span>
                     }
                 </div>
-                <span class="inf-hint">hover a generated token to see the candidates it was sampled from</span>
+                <span class="inf-hint">time-compressed replay: a real model spends roughly similar time on every token, so long answers take proportionally longer. Hover a generated token to see the candidates it was sampled from.</span>
             </div>
         }
         else

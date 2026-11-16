@@ -5,6 +5,10 @@ the AiService machine. Set **Workspace** in Web Settings or send `workspace` wit
 [chat request](agents.md#post-chat). Use only trusted folders: path checks and terminal restrictions
 are **not a sandbox**. Read the [security policy](../SECURITY.md).
 
+These features are on by default. `Workspace:Enabled=false` removes them: Ask, Plan and Coder are
+not registered, the workspace routes below return 404, and chat requests ignore `workspace`, so
+workspace-defined agents never load. Use it for any shared deployment.
+
 ## Workspace skills (the Coder agent)
 
 Skills are named playbooks loaded on demand through `ReadSkill`. Coder and all workspace-defined

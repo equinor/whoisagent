@@ -38,6 +38,11 @@ policy. A reverse proxy alone does not provide all of these controls.
   removes backend conversation history. None of these endpoints should be exposed unprotected.
 - Workspace, agent, and harness endpoints can reveal local directory information, workspace
   metadata, and configured prompts without sending a chat message. Protect them as well as chat.
+- Set `Workspace:Enabled=false` (environment variable `Workspace__Enabled=false`) on AiService for
+  any shared deployment. It then registers no Ask, Plan or Coder agent, maps no `/skills`,
+  `/instructions`, `/workspaces` or `/agents/workspace` route, and ignores workspace paths in chat
+  requests, so no agent gets file, terminal or web-fetch tools. This removes features; it is not
+  authentication and does not limit model cost.
 - The BFF's route/header allowlists do not authenticate callers. Keep MCP/A2A services and the
   Aspire dashboard private too; review remote servers and their tools before connecting them.
 

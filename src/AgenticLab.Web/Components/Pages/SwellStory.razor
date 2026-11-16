@@ -1,0 +1,358 @@
+@page "/pvt/swelling/story"
+@rendermode InteractiveServer
+@using AgenticLab.Web.Pvt
+@inherits StoryTourPage
+
+<PageTitle>The swelling test story · Agentic Lab</PageTitle>
+
+<div class="story-page">
+    <AppHeader Title="Agentic Lab" Context="PVT story">
+        <a class="header-link" href="/">Live flow</a>
+        <a class="header-link" href="/learn">Agent guide</a>
+    </AppHeader>
+    <PvtNavigation ActiveId="swelling-story" />
+    <main class="story-main">
+        <header class="intro">
+            <p class="eyebrow">Swelling test / guided story for newcomers</p>
+            <h2>What happens when gas is pushed into oil?</h2>
+            <p class="lede">
+                Some oil fields are given extra gas to help produce more oil. A swelling test finds out what that gas does to the oil:
+                a little gas at a time is added and mixed in, and each time the lab measures how big the oil has become and how hard
+                it must be squeezed to keep the gas dissolved. Go one step at a time with <strong>Next</strong>: each step says one
+                thing and highlights where to look.
+            </p>
+            <p class="links">
+                Already know the basics? <a href="/pvt/swelling">Drive the swelling cell yourself</a>. Each measurement is a small
+                CCE: <a href="/pvt/cce/story">the CCE story</a> shows how a bubble point is found.
+            </p>
+        </header>
+
+        <section class="story" aria-label="Guided swelling test tour">
+            <ul class="honesty-tags" aria-label="What to keep in mind">
+                <li>Example fluid, not lab data</li>
+                <li>Sped up: real mixing takes hours</li>
+                <li>Generic injection gas</li>
+                <li>Drawing, not to scale</li>
+            </ul>
+
+            <StoryChapters Chapters="ChapterNames" Current="@ChapterIndex" OnChapter="GoToChapter"
+                           Step="@(StepIndex + 1)" StepCount="@StepCount"
+                           SubSteps="@SubSteps" CurrentSubStep="@CurrentSubStep" SubStepsLabel="@SubStepsLabel"
+                           OnSubStep="GoToSubStep" />
+
+            <svg class="field" viewBox="0 0 640 112" role="img" aria-label="@FieldDescription">
+                @* Ground, the oil-bearing rock below it, and the two wells. *@
+                <path d="M10 30 H630" class="ground" />
+                <rect x="20" y="56" width="600" height="40" rx="6" class="rock" />
+                <rect x="24" y="60" width="592" height="32" rx="4" class="rock-oil" />
+                <ellipse cx="120" cy="76" rx="150" ry="16" class="mix-zone" />
+                <ellipse cx="120" cy="76" rx="92" ry="14" class="gas-zone" />
+                <path d="M140 76 H500" class="flow-line @(Scene.Phase == SwellStoryPhase.Intro ? "active" : "")" />
+                <path d="M494 71 L500 76 L494 81" class="flow-head" />
+
+                <rect x="115" y="16" width="10" height="62" class="well" />
+                <rect x="108" y="12" width="24" height="7" rx="2" class="well" />
+                <path d="M120 22 V70" class="inject-line @(Scene.Phase == SwellStoryPhase.Intro ? "active" : "")" />
+                <path d="M104 4 V22 M99 17 L104 23 L109 17" class="gas-arrow" />
+                <text x="96" y="12" text-anchor="end" class="fine gas-text">gas in</text>
+
+                <rect x="515" y="16" width="10" height="62" class="well" />
+                <rect x="508" y="12" width="24" height="7" rx="2" class="well" />
+                <path d="M536 22 V4 M531 9 L536 3 L541 9" class="oil-arrow" />
+                <text x="544" y="12" class="fine oil-text">oil out</text>
+
+                <text x="120" y="108" text-anchor="middle" class="stop-name">injection well</text>
+                <text x="250" y="108" text-anchor="middle" class="stop-name">gas meets oil</text>
+                <text x="390" y="108" text-anchor="middle" class="stop-name">oil in the rock</text>
+                <text x="520" y="108" text-anchor="middle" class="stop-name">production well</text>
+                <text x="150" y="46" class="note">Where the gas meets the oil, some of it dissolves ↓</text>
+                @if (Focus == SwellFocus.Field)
+                {
+                    <rect x="12" y="2" width="616" height="110" rx="10" class="spotlight" />
+                }
+            </svg>
+
+            <div class="story-grid">
+                <figure class="cell-figure">
+                    <svg class="cell" viewBox="0 0 640 430" role="img" aria-label="@CellDescription">
+                        <defs>
+                            <linearGradient id="swell-story-glass" x1="0" x2="1">
+                                <stop offset="0%" stop-color="#dce8e4" />
+                                <stop offset="30%" stop-color="#fafcf9" />
+                                <stop offset="100%" stop-color="#dce8e4" />
+                            </linearGradient>
+                        </defs>
+
+                        @* Pressure gauge: linear, 0–6,000 psia. *@
+                        <text x="@F(GaugeX)" y="34" text-anchor="middle" class="label">PRESSURE (squeeze)</text>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="62" class="gauge-face" />
+                        @foreach (var tick in GaugeTicks)
+                        {
+                            var angle = GaugeAngle(tick);
+                            var inner = GaugePoint(angle, 50);
+                            var outer = GaugePoint(angle, 58);
+                            <g>
+                                <line x1="@F(inner.X)" y1="@F(inner.Y)" x2="@F(outer.X)" y2="@F(outer.Y)" class="gauge-tick" />
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="@F(GaugeY + 30)" text-anchor="middle" class="fine">psia</text>
+                        <g class="needle" style="@($"transform: translate({F(GaugeX)}px, {F(GaugeY)}px) rotate({F(NeedleAngle, "0.00")}deg)")">
+                            <line x1="0" y1="8" x2="0" y2="-50" />
+                        </g>
+                        <circle cx="@F(GaugeX)" cy="@F(GaugeY)" r="5" class="needle-hub" />
+                        @* Numbers drawn over the needle with a halo, so the reading under the needle stays legible. *@
+                        @foreach (var tick in GaugeTicks)
+                        {
+                            var label = GaugePoint(GaugeAngle(tick), 39);
+                            <g>
+                                <text x="@F(label.X)" y="@F(label.Y + 3)" text-anchor="middle" class="gauge-number">@tick.ToString("0", Inv)</text>
+                            </g>
+                        }
+                        <text x="@F(GaugeX)" y="200" text-anchor="middle" class="reading">@PressureText psia</text>
+                        <text x="@F(GaugeX)" y="216" text-anchor="middle" class="fine @(IsInjecting || IsMixing || IsMeasuring ? "emphasis" : "")">@PressureNote</text>
+
+                        @* Thermometer: fixed at reservoir temperature for the whole test. *@
+                        <text x="@F(GaugeX)" y="246" text-anchor="middle" class="label">TEMPERATURE</text>
+                        <rect x="106" y="256" width="12" height="78" rx="6" class="thermo-tube" />
+                        <rect x="109" y="@F(334 - ThermoFillHeight)" width="6" height="@F(ThermoFillHeight)" class="thermo-fill" />
+                        <circle cx="112" cy="338" r="11" class="thermo-bulb" />
+                        <text x="134" y="300" class="reading">@TemperatureText °C</text>
+                        <text x="136" y="318" class="fine">fixed</text>
+
+                        @* Material ledger: oil plus the gas added so far. Nothing ever leaves this test. *@
+                        <text x="40" y="374" class="label">IN THE CELL · NOTHING LEAVES</text>
+                        <rect x="40" y="382" width="150" height="12" rx="3" class="bar-track" />
+                        <rect x="40" y="382" width="@F(SwellStoryModel.OilDots)" height="12" class="bar-oil" />
+                        <rect x="@F(40 + SwellStoryModel.OilDots)" y="382" width="@F(State.AddedDots)" height="12" class="bar-gas" />
+                        <rect x="@F(40 + SwellStoryModel.OilDots + State.AddedDots)" y="382" width="@F(State.PumpDots)" height="12" class="bar-pump" />
+                        <text x="40" y="412" class="reading small">@($"{SwellStoryModel.OilDots} oil + {State.AddedDots} gas")</text>
+
+                        @* Cell. Everything inside the cell (and the gas past the valve) rocks together while mixing. *@
+                        <g class="cell-body @(IsMixing ? "rocking" : "")">
+                            <rect x="244" y="40" width="152" height="352" rx="10" class="cell-wall" />
+                            <rect x="252" y="@F(FluidTopY)" width="136" height="@F(Math.Max(0, CapHeight))" class="gas-cap" />
+                            <rect x="252" y="@F(OilTopY)" width="136" height="@F(CellBottomY - OilTopY)" class="oil" />
+                            <rect x="252" y="@F(OilTopY - .75)" width="136" height="1.5" class="meniscus @(CapHeight > .5 ? "" : "hidden")" />
+
+                            @if (ShowMolecules)
+                            {
+                                <g class="molecules" aria-hidden="true">
+                                    @foreach (var dot in CellDots())
+                                    {
+                                        <circle @key="dot.Key" r="@(dot.Gas ? "2.4" : "2.8")" class="@(dot.Gas ? "gas-dot" : "oil-dot")"
+                                                style="@($"transform: translate({F(dot.X)}px, {F(dot.Y)}px)")" />
+                                    }
+                                </g>
+                            }
+
+                            @if (State.FirstBubble)
+                            {
+                                <g class="first-bubble">
+                                    <circle cx="@F(BubblePoint.X)" cy="@F(BubblePoint.Y)" r="7" class="bubble-ring" />
+                                    <text x="@F(BubblePoint.X + 12)" y="@F(BubblePoint.Y - 1)" class="fine emphasis">first bubble</text>
+                                    <text x="@F(BubblePoint.X + 12)" y="@F(BubblePoint.Y + 10)" class="fine">(drawn big)</text>
+                                </g>
+                            }
+
+                            @* Piston, with the gas inlet valve on top *@
+                            <g class="piston" style="@($"transform: translateY({F(PistonTopY)}px)")">
+                                <path d="M320 -160 V0" class="piston-rod" />
+                                <rect x="248" y="0" width="144" height="14" rx="3" class="piston-head" />
+                                <path d="M372 0 V-9" class="pipe" />
+                                <circle cx="372" cy="-16" r="7" class="valve @(State.ValveOpen ? "open" : "")" />
+                                <line x1="@(State.ValveOpen ? "372" : "365")" y1="@(State.ValveOpen ? "-23" : "-16")"
+                                      x2="@(State.ValveOpen ? "372" : "379")" y2="@(State.ValveOpen ? "-9" : "-16")" class="valve-handle" />
+                            </g>
+                        </g>
+                        <text x="404" y="@F(CellBottomY - 4)" class="phase-label oil-label">OIL</text>
+                        @* Outside the cell, beside the gas layer, so it never covers the gas dots. *@
+                        @if (CapHeight > 16)
+                        {
+                            <g>
+                                <text x="404" y="@F(FluidTopY + CapHeight / 2 + 4)" class="phase-label gas-label">GAS</text>
+                            </g>
+                        }
+                        <text x="400" y="@F(PistonTopY + 11)" class="fine @(State.ValveOpen ? "emphasis" : "")">@ValveText</text>
+
+                        <line x1="226" y1="@F(StartY)" x2="414" y2="@F(StartY)" class="vb-line" />
+                        <text x="238" y="@F(StartY - 6)" text-anchor="end" class="fine">original oil</text>
+
+                        @if (ShowRuler)
+                        {
+                            <g class="ruler">
+                                <path d="@($"M398 {F(OilTopY)} h6 V{F(CellBottomY)} h-6")" />
+                                <text x="410" y="@F(OilTopY + 12)" class="emphasis-text">@($"×{F(State.LiquidVolume, "0.00")}")</text>
+                                <text x="410" y="@F(OilTopY + 24)" class="fine">of original</text>
+                            </g>
+                        }
+
+                        @if (IsInjecting)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 8)} V{F(PistonTopY - 36)} M283 {F(PistonTopY - 28)} L290 {F(PistonTopY - 36)} L297 {F(PistonTopY - 28)}")" />
+                                <text x="236" y="230" text-anchor="end" class="fine">piston makes</text>
+                                <text x="236" y="242" text-anchor="end" class="fine">room for gas</text>
+                            </g>
+                        }
+                        else if (IsMixing)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 36)} V{F(PistonTopY - 8)} M283 {F(PistonTopY - 16)} L290 {F(PistonTopY - 8)} L297 {F(PistonTopY - 16)}")" />
+                                <text x="236" y="230" text-anchor="end" class="fine">squeeze and</text>
+                                <text x="236" y="242" text-anchor="end" class="fine">rock to mix</text>
+                            </g>
+                        }
+                        else if (IsMeasuring)
+                        {
+                            <g class="motion-cue">
+                                <path d="@($"M290 {F(PistonTopY - 8)} V{F(PistonTopY - 36)} M283 {F(PistonTopY - 28)} L290 {F(PistonTopY - 36)} L297 {F(PistonTopY - 28)}")" />
+                                <text x="236" y="230" text-anchor="end" class="fine">slowly more</text>
+                                <text x="236" y="242" text-anchor="end" class="fine">room: watch</text>
+                                <text x="236" y="254" text-anchor="end" class="fine">for a bubble</text>
+                            </g>
+                        }
+
+                        @* Gas pump: holds the injection gas still to be added. *@
+                        <path d="@HosePath" class="hose @(IsInjecting ? "flowing" : "")" />
+                        <rect x="@F(PumpX - 8)" y="@F(PumpNeckTopY)" width="16" height="@F(PumpBodyTopY - PumpNeckTopY + 2)" rx="2" class="pump" />
+                        <rect x="@F(PumpX - PumpHalfWidth)" y="@F(PumpBodyTopY)" width="@F(PumpHalfWidth * 2)" height="@F(PumpBottomY - PumpBodyTopY)" rx="6" class="pump" />
+                        @if (ShowMolecules)
+                        {
+                            <g class="molecules" aria-hidden="true">
+                                @foreach (var dot in OutsideDots())
+                                {
+                                    <circle @key="dot.Key" r="2.4" class="gas-dot"
+                                            style="@($"transform: translate({F(dot.X)}px, {F(dot.Y)}px)")" />
+                                }
+                            </g>
+                        }
+                        else
+                        {
+                            <rect x="@F(PumpX - PumpHalfWidth + 4)" y="@F(PumpBottomY - 4 - PumpFillHeight)" width="@F(PumpHalfWidth * 2 - 8)"
+                                  height="@F(PumpFillHeight)" rx="3" class="pump-fill" />
+                        }
+                        <text x="@F(PumpX)" y="346" text-anchor="middle" class="label">GAS PUMP</text>
+                        <text x="@F(PumpX)" y="362" text-anchor="middle" class="reading small">@($"{State.PumpDots} of {SwellStoryModel.GasDots} left")</text>
+
+                        <text x="320" y="424" text-anchor="middle" class="fine">schematic · 1 dot = 1 unit of material, not a real molecule</text>
+                        @if (CellSpotlight is { } cellSpot)
+                        {
+                            <rect x="@F(cellSpot.X)" y="@F(cellSpot.Y)" width="@F(cellSpot.Width)" height="@F(cellSpot.Height)" rx="10" class="spotlight" />
+                        }
+                    </svg>
+                    <div class="key" aria-hidden="true">
+                        <span class="key-oil">Oil (liquid)</span><span class="key-gas">Free injection gas</span><span class="key-bubble">First bubble</span>
+                        @if (ShowMolecules)
+                        {
+                            <span class="key-oil-dot">oil (1 unit)</span><span class="key-gas-dot">injection gas (1 unit)</span>
+                        }
+                        <span class="key-vb">Dashed: original oil size</span>
+                    </div>
+                </figure>
+                <aside class="side">
+                    <StoryTourCard Eyebrow="@ChapterLabel" Title="@Scene.Title" Text="@Step.Cue.Text" IsKeyIdea="@Step.Cue.IsKeyIdea"
+                                   StepIndex="@StepIndex" StepCount="@StepCount" IsLast="@IsLastStep" LookAt="@FocusLabel"
+                                   Moving="@Moving" CanReplay="@CanReplayMotion"
+                                   OnBack="Back" OnNext="Next" OnReplay="ReplayMotion"
+                                   ShowMolecules="@ShowMolecules" OnToggleMolecules="ToggleMolecules"
+                                   ShowScience="@ShowScience" OnToggleScience="ToggleScience"
+                                   ScienceNote="@Scene.ScienceNote" ReducedMotion="@ReducedMotion" />
+
+                    <figure class="graph-figure @(Focus == SwellFocus.Graph ? "focus" : "")">
+                        <figcaption>Bubble point after each portion of gas: what we write down</figcaption>
+                        <svg class="graph" viewBox="0 0 320 220" role="img" aria-label="@GraphDescription">
+                            @for (var psia = GraphMinPsia; psia <= GraphMaxPsia; psia += 500)
+                            {
+                                var value = psia;
+                                <g>
+                                    <line x1="56" y1="@F(GraphY(value))" x2="272" y2="@F(GraphY(value))" class="grid" />
+                                    @if (value % 1000 == 0)
+                                    {
+                                        <g>
+                                            <text x="50" y="@F(GraphY(value) + 3)" text-anchor="end" class="tick">@Psi(value)</text>
+                                        </g>
+                                    }
+                                </g>
+                            }
+                            @for (var added = 0; added <= SwellStoryModel.TotalGasUnits; added += 10)
+                            {
+                                var value = added;
+                                <g>
+                                    <text x="@F(GraphX(value))" y="184" text-anchor="middle" class="tick">@value</text>
+                                </g>
+                            }
+                            <path d="M56 18 V170 H272" class="axis" />
+                            <text x="164" y="200" text-anchor="middle" class="axis-label">Gas added (units per 100 units of oil) →</text>
+                            <text x="12" y="94" transform="rotate(-90 12 94)" text-anchor="middle" class="axis-label">Bubble point (psia)</text>
+                            @if (State.RecordedPoints.Count > 1)
+                            {
+                                <polyline points="@RecordedPolyline" class="connector" />
+                            }
+                            @foreach (var point in State.RecordedPoints)
+                            {
+                                // The first point sits on the y-axis, so its label starts to the right instead of centring.
+                                var onAxis = point.AddedUnits <= 0;
+                                <g>
+                                    <circle cx="@F(GraphX(point.AddedUnits))" cy="@F(GraphY(point.SaturationPsia))" r="4.5" class="point" />
+                                    <text x="@F(GraphX(point.AddedUnits) + (onAxis ? 3 : 0))" y="@F(GraphY(point.SaturationPsia) - 9)" text-anchor="@(onAxis ? "start" : "middle")" class="tick emphasis-tick">@($"×{F(point.SwollenVolume, "0.00")}")</text>
+                                </g>
+                            }
+                            @if (ShowLiveMarker)
+                            {
+                                <g class="live">
+                                    <circle cx="@F(GraphX(State.AddedUnits))" cy="@F(GraphY(State.PressurePsia))" r="6" />
+                                    <text x="@F(LiveLabelX)" y="@F(LiveLabelY)" text-anchor="@LiveLabelAnchor" class="tick">gauge now</text>
+                                </g>
+                            }
+                            <text x="272" y="214" text-anchor="end" class="tick faint">×1.08 = oil size compared with the original</text>
+                        </svg>
+                        @if (ShowGraphNote)
+                        {
+                            <p class="graph-note">
+                                With much more gas, real curves often bend over. The top point is used to estimate how hard you must squeeze for
+                                gas and oil to mix completely (the minimum miscibility pressure). This example stops before that.
+                            </p>
+                        }
+                    </figure>
+                </aside>
+            </div>
+            <dl class="readings">
+                <div><dt>Pressure</dt><dd>@PressureText <small>psia</small></dd></div>
+                <div><dt>Temperature</dt><dd>@TemperatureText <small>°C</small></dd></div>
+                <div><dt>Cell size</dt><dd>@F(State.CellVolume, "0.000") <small>× original oil</small></dd></div>
+                <div><dt>Oil size</dt><dd>@F(State.LiquidVolume, "0.000") <small>× original oil</small></dd></div>
+                <div><dt>Gas added</dt><dd>@State.AddedDots <small>of @SwellStoryModel.GasDots units</small></dd></div>
+                <div><dt>Free gas on top</dt><dd>@State.FreeDots <small>units</small></dd></div>
+            </dl>
+        </section>
+        <section class="glossary" aria-labelledby="glossary-heading">
+            <h3 id="glossary-heading">Words to know</h3>
+            <dl>
+                <div><dt>Injection gas</dt><dd>Gas pushed down a well into an oil field to keep up the pressure and help recover more oil. It can be CO₂, nitrogen or natural gas.</dd></div>
+                <div><dt>Swelling</dt><dd>Oil getting bigger as gas dissolves into it. The swelling factor is the new oil size divided by the original oil size.</dd></div>
+                <div><dt>Bubble point</dt><dd>The pressure where the first bubble of gas comes out of an oil at a given temperature. More dissolved gas raises it.</dd></div>
+                <div><dt>Saturation pressure</dt><dd>The general name for a bubble point or a dew point: the pressure where a second phase first appears.</dd></div>
+                <div><dt>CCE</dt><dd>Constant composition expansion: a closed cell is slowly given more room and the pressure is watched. Used here to find each new bubble point.</dd></div>
+                <div><dt>Dew point</dt><dd>The pressure where the first drop of liquid forms from a gas. With a lot of gas added, a mixture can switch from bubble points to dew points.</dd></div>
+                <div><dt>Miscible</dt><dd>Mixing completely in any amount, like water and milk: no boundary between gas and oil.</dd></div>
+                <div><dt>MMP</dt><dd>Minimum miscibility pressure: the lowest pressure where the injection gas and the oil become miscible. A swelling test can give a first estimate.</dd></div>
+                <div><dt>Gas added</dt><dd>Here, units of gas per 100 units of original oil. Labs report it as moles of gas injected per mole of original oil.</dd></div>
+            </dl>
+        </section>
+
+        <footer class="model-note">
+            <strong>What is exact and what is simplified.</strong>
+            The procedure follows a real swelling test: at a fixed reservoir temperature, a measured portion of injection gas is added
+            to the oil at its current saturation pressure, the cell is pressurized and mixed to one liquid, and a CCE finds the new
+            saturation pressure and the swollen volume. Nothing is removed. The three portions use the same illustrative numbers as
+            the <a href="/pvt/swelling">swelling workbench</a>, not measured data or a phase-equilibrium calculation, and the gas is a
+            generic injection gas. The injected gas is drawn sitting on top until the cell is mixed; in reality some dissolves as soon
+            as it touches the oil. While it dissolves, the pressure follows a smooth fitted path and the gas dissolves in proportion to
+            the pressure rise; above the saturation pressure the liquid has a constant compressibility. The rocking is a drawing of the
+            mixing, and the first bubble is drawn much larger than the slope change a lab actually detects. Gas is counted in units, not
+            moles, and no density is shown. This example stays on the bubble-point branch, so it reaches no dew point and no MMP. Dots
+            and bubbles are drawings: the readings and the graph are the quantities to trust.
+            <a href="https://wiki.whitson.com/phase_behavior/pvt_exp/swell_test/" target="_blank" rel="noopener noreferrer">Procedure reference: Whitson wiki (opens in a new tab)</a>.
+        </footer>
+    </main>
+</div>

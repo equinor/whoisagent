@@ -72,6 +72,39 @@ public sealed class NetworkSimulationTests
         Assert.Equal(LayerSizes[0], InputValueLabels(LiveInputVector("hello")).Split("<text ").Length - 1);
     }
 
+    [Fact]
+    public void InputTokenForStep_IsThePrecedingTokenNeverTheOneBeingPredicted()
+    {
+        SimToken[] prompt = [new("What", 1, []), new(" is", 1, []), new(" PVT", 1, [])];
+        SimToken[] generated = [Token, new(" world", 0.7, []), new("!", 0.8, [])];
+
+        Assert.Equal(" PVT", InputTokenForStep(generated, prompt, 0));
+        Assert.Equal("hello", InputTokenForStep(generated, prompt, 1));
+        Assert.Equal(" world", InputTokenForStep(generated, prompt, 2));
+        Assert.Null(InputTokenForStep(generated, [], 0));
+        Assert.Null(InputTokenForStep(generated, prompt, -1));
+        Assert.Null(InputTokenForStep(generated, prompt, 4));
+    }
+
+    [Fact]
+    public void SimulatedCandidates_FormAPlausibleSoftmaxSlice()
+    {
+        string[] texts = [" the", " cell", ".", " pressure", "ing", " and", " bubble", ",", " a", "s"];
+        for (var index = 0; index < 200; index++)
+        {
+            var text = texts[index % texts.Length];
+            var token = InferenceBuilder.MakeToken(text, index, withCandidates: true);
+            var candidates = token.Candidates;
+
+            Assert.Equal(text, candidates[0].Text);
+            Assert.Equal(candidates.Count, candidates.Select(c => c.Text).Distinct(StringComparer.Ordinal).Count());
+            Assert.All(candidates.Skip(1), c => Assert.True(c.Probability > 0 && c.Probability < token.Probability));
+            var listed = candidates.Sum(c => c.Probability);
+            Assert.InRange(1 - listed, 0.027, 0.75);
+            Assert.True(RestPercent(Ordered(token)) >= 1);
+        }
+    }
+
     [Theory]
     [InlineData("\n", "↵")]
     [InlineData("  ", "␣")]

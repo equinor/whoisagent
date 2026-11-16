@@ -22,6 +22,9 @@ public partial class Network : IDisposable
     /// <summary>The simulated generated answer tokens (each carrying a fabricated candidate distribution).</summary>
     private IReadOnlyList<SimToken> Gen => Run.Projections.Inference.ResponseTokens;
 
+    /// <summary>The simulated prompt tokens; the last one is the input for the first generated token.</summary>
+    private IReadOnlyList<SimToken> Prompt => Run.Projections.Inference.PromptTokens;
+
     /// <summary>The decode step the loop is currently on (advanced by the timer, wrapped modulo the token count).</summary>
     private int CurStep => _curStep;
 
@@ -139,9 +142,9 @@ public partial class Network : IDisposable
     }
 
     // The input layer's values: a pinned token's real vector takes priority; otherwise a vector derived
-    // from the current decode token so the layer updates every step. Null when there is nothing to show.
-    private double[]? BuildInputVector(SimToken? cur) =>
+    // from the token that precedes the one being predicted (causal input). Null when there is nothing to show.
+    private double[]? BuildInputVector(string? inputToken) =>
         Selected is { } sel ? PinnedInputVector(sel)
-        : cur is { Text.Length: > 0 } c ? LiveInputVector(c.Text)
+        : inputToken is { Length: > 0 } text ? LiveInputVector(text)
         : null;
 }

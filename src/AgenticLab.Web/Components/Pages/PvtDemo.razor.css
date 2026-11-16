@@ -1,0 +1,120 @@
+.pvt-page {
+    --pvt-ink: #172f39;
+    --pvt-muted: #526a72;
+    --pvt-line: var(--lab-border);
+    --pvt-liquid: #267c78;
+    --pvt-gas: #a56d1a;
+    min-height: 100vh;
+    background: var(--lab-page);
+    color: var(--pvt-ink);
+    font-family: var(--lab-font-sans);
+}
+.pvt-page, .pvt-page * { box-sizing: border-box; }
+.pvt-main { max-width: 1320px; margin: 0 auto; padding: 42px clamp(20px, 5vw, 72px) 60px; }
+.intro { max-width: 850px; margin-bottom: 32px; }
+.eyebrow { margin: 0 0 10px; color: var(--pvt-liquid); font: 500 11px/1.5 var(--lab-font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.intro h2 { white-space: pre-line; font: 400 clamp(34px, 4.5vw, 54px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.025em; margin: 0 0 18px; }
+.lede { color: var(--pvt-muted); max-width: 72ch; font-size: 16px; line-height: 1.7; margin: 0 0 18px; }
+.boundary { display: flex; flex-wrap: wrap; gap: 12px; color: var(--pvt-muted); font: 11px/1.6 var(--lab-font-mono); }
+.boundary span { color: var(--lab-subtle); }
+.story-link { margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--pvt-liquid); background: var(--lab-accent-soft); font-size: 14px; }
+.story-link a { color: var(--pvt-liquid); font-weight: 600; text-underline-offset: 3px; }
+.story-link a:focus-visible { outline: var(--lab-focus-ring); outline-offset: var(--lab-focus-offset); }
+.workbench { border: 1px solid var(--pvt-line); border-radius: var(--lab-radius-md); overflow: hidden; background: var(--lab-surface); }
+.bench-header { min-height: 95px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--pvt-line); }
+.bench-header .eyebrow { margin-bottom: 5px; color: var(--pvt-muted); }
+.bench-header h3 { margin: 0; font-size: 19px; font-weight: 500; }
+.instrument-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+figure { margin: 0; padding: 18px 22px; min-width: 0; }
+.cell-panel { border-right: 1px solid var(--pvt-line); background: linear-gradient(180deg, #f8faf8, var(--lab-surface)); }
+.panel-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; min-height: 34px; color: var(--pvt-muted); font: 10px/1.5 var(--lab-font-mono); text-transform: uppercase; }
+.panel-label strong { color: var(--pvt-liquid); font-weight: 500; }
+.cell, .result-chart { display: block; width: 100%; height: auto; }
+.cell { max-width: 420px; margin: 0 auto; }
+.cell-wall { fill: url(#pvt-glass); stroke: #8ea19c; stroke-width: 2; }
+.sample-liquid { fill: #b6dcd5; }
+.meniscus { fill: var(--pvt-liquid); }
+/* Meniscus, liquid, gas and piston share one timing so the free surface never leads the fluid. */
+.sample-liquid, .sample-gas, .meniscus { transition: y .35s ease, height .35s ease; }
+.piston { transition: transform .35s ease; }
+.piston rect { fill: #758b88; stroke: #425d5c; stroke-width: 1.5; }
+.piston-rod { fill: none; stroke: #829490; stroke-width: 4; stroke-linecap: round; }
+.reference-line { stroke: #8a9b94; stroke-width: 1; stroke-dasharray: 4 5; }
+.annotation { fill: var(--pvt-muted); font: 10px var(--lab-font-mono); }
+.fine-label { fill: var(--pvt-muted); font: 9px var(--lab-font-mono); }
+.transfer-pipe { fill: none; stroke: var(--pvt-gas); stroke-width: 3; }
+.valve { fill: var(--lab-surface); stroke: var(--pvt-gas); stroke-width: 2; }
+.transfer-arrow { fill: none; stroke: var(--pvt-gas); stroke-width: 2; }
+.receiver { fill: #fbf2df; stroke: var(--pvt-gas); }
+.inlet .transfer-pipe, .inlet .valve, .inlet .transfer-arrow, .inlet .receiver { stroke: var(--pvt-liquid); }
+.inlet .receiver { fill: var(--lab-accent-soft); }
+figcaption { min-height: 57px; color: var(--pvt-muted); font-size: 12px; line-height: 1.55; }
+.phase-key { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: var(--pvt-muted); font-size: 10px; }
+.liquid-key::before, .gas-key::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: #b6dcd5; border: 1px solid var(--pvt-liquid); }
+.gas-key::before { background: #fbf2df; border-color: var(--pvt-gas); }
+.grid-line { stroke: var(--pvt-line); stroke-width: 1; }
+.axis { stroke: #82938e; fill: none; stroke-width: 1.2; }
+.tick { fill: var(--pvt-muted); font: 10px var(--lab-font-mono); }
+.axis-label { fill: var(--pvt-muted); font: 10px var(--lab-font-mono); }
+.preview-curve { fill: none; stroke: #abbdb6; stroke-dasharray: 5 5; stroke-width: 2; }
+.measured-curve { fill: none; stroke: var(--pvt-liquid); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.measured-point { fill: var(--pvt-liquid); }
+.current-point { fill: var(--lab-surface); stroke: var(--pvt-ink); stroke-width: 3; }
+.last-result { margin: 10px 0 0; color: var(--pvt-muted); font: 11px var(--lab-font-mono); }
+.last-result strong { color: var(--pvt-liquid); font-weight: 500; }
+.step-controls { padding: 18px 24px; border-block: 1px solid var(--pvt-line); background: var(--lab-surface-muted); }
+.step-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.step-count { color: var(--pvt-muted); font: 11px var(--lab-font-mono); }
+.step-explanation { min-height: 3.2em; max-width: 92ch; margin: 14px 0 0; color: var(--pvt-muted); font-size: 13px; line-height: 1.65; }
+.readings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 20px 24px; gap: 16px; }
+.readings > div + div { border-left: 1px solid var(--pvt-line); padding-left: 18px; }
+dt { color: var(--pvt-muted); font-size: 11px; margin-bottom: 6px; }
+dd { color: var(--pvt-ink); margin: 0; font: 18px var(--lab-font-mono); font-variant-numeric: tabular-nums; }
+dd small { font: 11px var(--lab-font-sans); color: var(--pvt-muted); }
+.material-ledger { padding: 18px 24px; border-top: 1px solid var(--pvt-line); background: #f0f5f2; }
+.ledger-heading { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; color: var(--pvt-muted); font-size: 11px; }
+.ledger-heading strong { color: var(--pvt-ink); font-size: 13px; font-weight: 500; }
+.ledger-values { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 14px; font: 12px var(--lab-font-mono); }
+.ledger-values span { display: flex; gap: 10px; color: var(--pvt-muted); }
+.ledger-values strong { color: var(--pvt-ink); font-weight: 500; }
+.ledger-values .retained strong { color: var(--pvt-liquid); }
+.material-ledger p { color: var(--pvt-muted); font-size: 11px; line-height: 1.6; margin: 12px 0 0; }
+.interpretation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin: 38px 0; }
+.interpretation h3 { font: 400 24px Georgia, serif; margin: 0 0 10px; }
+.interpretation article > p:last-child { color: var(--pvt-muted); font-size: 13px; line-height: 1.65; margin: 0; }
+.data-section { border: 1px solid var(--pvt-line); background: var(--lab-surface); border-radius: var(--lab-radius-sm); overflow: hidden; }
+.data-section header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px 20px; padding: 18px 20px; border-bottom: 1px solid var(--pvt-line); }
+.data-section h3 { font-size: 15px; font-weight: 500; margin: 0; }
+.data-section header span { font-size: 11px; color: var(--pvt-muted); }
+.table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline: var(--lab-focus-ring); outline-offset: -3px; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { font-weight: 500; font-size: 11px; color: var(--pvt-muted); background: var(--lab-surface-muted); }
+th, td { padding: 12px 18px; border-bottom: 1px solid var(--pvt-line); white-space: nowrap; }
+td { font: 11px var(--lab-font-mono); font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+.model-note { color: var(--pvt-muted); font-size: 12px; line-height: 1.7; margin-top: 25px; }
+.model-note strong { color: var(--pvt-ink); }
+.model-note a { color: var(--pvt-liquid); text-underline-offset: 3px; }
+.model-note a:focus-visible { outline: var(--lab-focus-ring); outline-offset: var(--lab-focus-offset); }
+@media (max-width: 900px) {
+    .readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .readings > div:nth-child(3) { border-left: 0; padding-left: 0; }
+    .interpretation { gap: 20px; }
+}
+@media (max-width: 650px) {
+    .pvt-main { padding: 28px 16px 40px; }
+    .instrument-grid, .interpretation { grid-template-columns: 1fr; }
+    .bench-header { padding: 16px; align-items: flex-start; }
+    .bench-header h3 { font-size: 16px; }
+    .cell-panel { border-right: 0; border-bottom: 1px solid var(--pvt-line); }
+    figure { padding: 16px; }
+    .step-controls, .readings, .material-ledger { padding: 16px; }
+    .step-explanation { min-height: 0; }
+    .intro h2 { font-size: 34px; }
+    .interpretation { margin: 28px 0; }
+    .readings dd { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .piston, .sample-liquid, .sample-gas, .meniscus { transition: none; }
+}

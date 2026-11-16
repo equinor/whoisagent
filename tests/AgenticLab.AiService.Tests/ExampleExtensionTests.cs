@@ -4,6 +4,7 @@ using AgenticLab.Extensibility.Runtime;
 using AgenticLab.AiService.Application.Conversations;
 using AgenticLab.AiService.Application.Flow;
 using AgenticLab.AiService.Application.Agents;
+using AgenticLab.AiService.Application.Workspace;
 using AgenticLab.AiService.Demo.Tools;
 using AgenticLab.AiService.Demo.Agents;
 using AgenticLab.AiService.Startup;
@@ -83,7 +84,7 @@ public sealed class ExampleExtensionTests
     }
 
     private static IServiceCollection HostServices(IConfiguration configuration) => new ServiceCollection()
-        .AddVendorHarnesses().AddDemoAgents()
+        .AddVendorHarnesses().AddDemoAgents(new WorkspaceOptions(Enabled: true))
         .AddExample<ChatGptExample>(configuration, ExampleHost.AiService)
         .AddExample<ClaudeExample>(configuration, ExampleHost.AiService)
         .AddExample<ClaudeCodeExample>(configuration, ExampleHost.AiService)

@@ -1,0 +1,19 @@
+@using AgenticLab.Web.Pvt
+
+<nav class="pvt-navigation" aria-label="PVT experiments">
+    <span class="collection-label">Fluid experiments</span>
+    <a href="/cce-demo" aria-current="@(ActiveId == "cce" ? "page" : null)">
+        <strong>CCE</strong><span>Closed sample</span>
+    </a>
+    @foreach (var experiment in PvtExperiments.All)
+    {
+        <a href="@($"/pvt/{experiment.Id}")" aria-current="@(ActiveId == experiment.Id ? "page" : null)">
+            <strong>@experiment.ShortName</strong><span>@experiment.Name</span>
+        </a>
+    }
+</nav>
+
+@code {
+    /// <summary>The selected experiment's stable URL identifier.</summary>
+    [Parameter] public string ActiveId { get; set; } = string.Empty;
+}

@@ -1,0 +1,37 @@
+.chapters {
+    display: flex; flex-direction: column; gap: 10px; padding: 14px 20px;
+    border-bottom: 1px solid var(--story-line, var(--lab-border));
+}
+.chapters ol { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chapter {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 14px 6px 8px;
+    border: 1px solid var(--story-line, var(--lab-border)); border-radius: 999px; background: var(--lab-surface);
+    color: var(--story-ink, inherit); font: 500 14px var(--lab-font-sans); cursor: pointer;
+}
+.chapter:hover { border-color: var(--lab-border-strong); background: var(--lab-surface-muted); }
+.chapter-number {
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--lab-surface-muted); color: var(--story-muted, inherit); font: 600 12px var(--lab-font-mono);
+}
+.chapter.done .chapter-number { background: var(--lab-accent-soft); color: var(--story-accent, #267c78); }
+.chapter.current { border-color: var(--story-accent, #267c78); box-shadow: inset 0 0 0 1px var(--story-accent, #267c78); background: var(--story-accent-soft, #eef7f4); }
+.chapter.current .chapter-number { background: var(--story-accent, #267c78); color: #fff; }
+.chapter:focus-visible, .substep:focus-visible { outline: var(--lab-focus-ring); outline-offset: var(--lab-focus-offset); }
+.tour-progress { height: 6px; border-radius: 3px; background: var(--lab-surface-muted); overflow: hidden; }
+.tour-progress span { display: block; height: 100%; background: var(--story-accent, #267c78); transition: width .3s ease; }
+.substeps { display: flex; flex-wrap: wrap; gap: 6px; }
+.substep {
+    min-height: 34px; padding: 4px 14px; border: 1px solid var(--story-line, var(--lab-border));
+    border-radius: var(--lab-radius-sm); background: var(--lab-surface); color: var(--story-muted, inherit);
+    font: 13px var(--lab-font-sans); cursor: pointer;
+}
+.substep:hover { border-color: var(--lab-border-strong); }
+.substep.done { color: var(--story-accent, #267c78); }
+.substep.current { border-color: var(--story-accent, #267c78); color: var(--story-ink, inherit); font-weight: 600; background: var(--story-accent-soft, #eef7f4); }
+
+@media (max-width: 600px) {
+    .chapters { padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tour-progress span { transition: none; }
+}

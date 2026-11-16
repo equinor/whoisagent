@@ -1,0 +1,224 @@
+@page "/cce-demo"
+@rendermode InteractiveServer
+@using AgenticLab.Web.Pvt
+@using System.Globalization
+
+<PageTitle>CCE experiment · Agentic Lab</PageTitle>
+
+<div class="cce-page">
+    <AppHeader Context="PVT experiment">
+        <a class="header-link" href="/">Live flow</a>
+        <a class="header-link" href="/learn">Agent guide</a>
+    </AppHeader>
+    <PvtNavigation ActiveId="cce" />
+
+    <main class="cce-main">
+        <section class="cce-intro" aria-labelledby="cce-title">
+            <p class="cce-kicker">PVT experiment / constant temperature</p>
+            <h2 id="cce-title">One fluid. One temperature.<br />Pressure down.</h2>
+            <p class="cce-lede">
+                In a constant composition expansion, the cell gets roomier while the sample stays at
+                the same temperature. Follow the pressure to see where the first gas appears.
+            </p>
+            <p class="cce-story-link">New to this? <a href="/pvt/cce/story">Take the guided CCE tour</a> first.</p>
+            <div class="cce-context">
+                <span>T = 90 °C / fixed</span>
+                <span aria-hidden="true"></span>
+                <span>Illustrative model</span>
+                <span aria-hidden="true"></span>
+                <span>No lab data</span>
+            </div>
+        </section>
+
+        <section class="experiment" aria-labelledby="experiment-title">
+            <header class="experiment-head">
+                <div>
+                    <p class="section-label">Live demonstration</p>
+                    <h3 id="experiment-title">Expand the PVT cell</h3>
+                </div>
+                <button class="reset-button" type="button" @onclick="Reset">Reset experiment</button>
+            </header>
+
+            <div class="instrument-grid">
+                <figure class="cell-panel" aria-labelledby="cell-caption">
+                    <div class="panel-topline">
+                        <span>PVT cell / illustrative @(_threeReady ? "3D" : "2D")</span>
+                        <span class="live-state @(IsTwoPhase ? "two-phase" : "one-phase")">
+                            <span aria-hidden="true"></span>@PhaseLabel
+                        </span>
+                    </div>
+                    <div class="cell-stage" hidden="@(!_threeReady)">
+                        <div class="cell-stage-label">CLOSED CELL <span>·</span> CONSTANT COMPOSITION</div>
+                        <div class="cell-three" @ref="_threeHost" role="img"
+                             aria-label="@($"3D schematic of a closed PVT cell containing {PhaseDescription}. The piston rises as the cell expands. Pressure {PressurePsi.ToString("N0", CultureInfo.InvariantCulture)} psi.")"></div>
+                        <div class="cell-legend" aria-hidden="true">
+                            <span class="legend-liquid">Oil</span>
+                            <span class="legend-gas">Free gas</span>
+                            <span class="legend-metal">Piston</span>
+                        </div>
+                    </div>
+                    <div class="cell-view-controls" hidden="@(!_threeReady)" role="group" aria-label="Rotate the 3D cell">
+                        <button type="button" @onclick="() => RotateAsync(-1)" aria-label="Rotate cell left">←</button>
+                        <button type="button" @onclick="() => RotateAsync(1)" aria-label="Rotate cell right">→</button>
+                        <button type="button" @onclick="ResetViewAsync">Reset view</button>
+                        <span>Drag to rotate on desktop</span>
+                    </div>
+                    @if (_threeError is not null)
+                    {
+                        <p class="cell-error" role="status">@_threeError</p>
+                    }
+                    <svg class="cell-visual" viewBox="0 0 420 370" role="img" hidden="@_threeReady"
+                         aria-label="@($"PVT cell showing {PhaseDescription}. Pressure {PressurePsi.ToString("N0", CultureInfo.InvariantCulture)} psi.")">
+                        <defs>
+                            <clipPath id="cell-interior">
+                                <rect x="134" y="58" width="152" height="246" rx="3" />
+                            </clipPath>
+                        </defs>
+                        <text x="34" y="@Svg(PistonY + 12)" class="svg-caption">PISTON</text>
+                        <line x1="84" y1="@Svg(PistonY + 8)" x2="128" y2="@Svg(PistonY + 8)" class="leader" />
+                        <text x="34" y="324" class="svg-caption">OIL</text>
+                        <line x1="60" y1="320" x2="128" y2="300" class="leader" />
+                        <rect x="128" y="52" width="164" height="260" rx="10" class="cell-wall" />
+                        <rect x="134" y="@Svg(LiquidTopY)" width="152" height="@Svg(CellBottomY - LiquidTopY)"
+                              class="liquid" clip-path="url(#cell-interior)" />
+                        @if (IsTwoPhase)
+                        {
+                            <rect x="134" y="@Svg(FluidTopY)" width="152" height="@Svg(LiquidTopY - FluidTopY)"
+                                  class="gas-cap" clip-path="url(#cell-interior)" />
+                            <line x1="134" y1="@Svg(LiquidTopY)" x2="286" y2="@Svg(LiquidTopY)" class="gas-interface" />
+                            <g clip-path="url(#cell-interior)">
+                                @foreach (var bubble in EvolvingBubbles)
+                                {
+                                    <circle cx="@bubble.X" cy="@Svg(LiquidTopY + bubble.Depth)" r="@bubble.R" class="gas-bubble" />
+                                }
+                            </g>
+                            @if (LiquidTopY - FluidTopY >= 28)
+                            {
+                                var gasLabelY = (FluidTopY + LiquidTopY) / 2;
+                                @* Wrapped in <g>: a bare <text> inside a code block is Razor's text tag, not SVG. *@
+                                <g>
+                                    <text x="34" y="@Svg(gasLabelY + 4)" class="svg-caption">FREE GAS</text>
+                                    <line x1="96" y1="@Svg(gasLabelY)" x2="128" y2="@Svg(gasLabelY)" class="leader" />
+                                </g>
+                            }
+                        }
+                        <line x1="134" y1="@Svg(BubblePointVolumeY)" x2="286" y2="@Svg(BubblePointVolumeY)" class="vb-line" />
+                        <text x="298" y="@Svg(BubblePointVolumeY + 3)" class="svg-small">Vb</text>
+                        <rect x="133" y="@Svg(PistonY)"
+                              width="154" height="@PistonThickness" rx="3" class="piston" />
+                        <line x1="163" y1="@Svg(PistonY - 35)" x2="163" y2="@Svg(PistonY - 2)" class="piston-rod" />
+                        <line x1="257" y1="@Svg(PistonY - 35)" x2="257" y2="@Svg(PistonY - 2)" class="piston-rod" />
+                        <line x1="163" y1="@Svg(PistonY - 35)" x2="257" y2="@Svg(PistonY - 35)" class="piston-crossbar" />
+                        <path d="M142 304 H278" class="cell-base" />
+                        <text x="210" y="343" text-anchor="middle" class="svg-reading">
+                            @(IsTwoPhase ? "LIQUID + FREE GAS" : IsAtBubblePoint ? "SATURATED / GAS INCIPIENT" : "SINGLE LIQUID PHASE")
+                        </text>
+                        <text x="210" y="361" text-anchor="middle" class="svg-small">schematic · heights ∝ volume · cell rocked to equilibrium</text>
+                    </svg>
+                    <figcaption id="cell-caption">
+                        Column height is proportional to volume. Below the bubble point, free gas collects above the oil while the oil itself shrinks below the Vb mark.
+                    </figcaption>
+                </figure>
+
+                <figure class="chart-panel" aria-labelledby="chart-caption">
+                    <div class="panel-topline">
+                        <span>Pressure / volume path</span>
+                        <span class="chart-key"><i aria-hidden="true"></i>Sample path</span>
+                    </div>
+                    <svg class="pv-chart" viewBox="0 0 440 370" role="img"
+                         aria-label="@($"Illustrative pressure versus relative volume chart. Current point: {PressurePsi.ToString("N0", CultureInfo.InvariantCulture)} psi at relative volume {RelativeVolumeText}.")">
+                        <line x1="62" y1="@Svg(ChartY(5000))" x2="414" y2="@Svg(ChartY(5000))" class="chart-grid" />
+                        <text x="53" y="@Svg(ChartY(5000) + 4)" text-anchor="end" class="chart-tick">5,000</text>
+                        <line x1="62" y1="@Svg(ChartY(4000))" x2="414" y2="@Svg(ChartY(4000))" class="chart-grid" />
+                        <text x="53" y="@Svg(ChartY(4000) + 4)" text-anchor="end" class="chart-tick">4,000</text>
+                        <line x1="62" y1="@Svg(ChartY(3000))" x2="414" y2="@Svg(ChartY(3000))" class="chart-grid" />
+                        <text x="53" y="@Svg(ChartY(3000) + 4)" text-anchor="end" class="chart-tick">3,000</text>
+                        <line x1="62" y1="@Svg(ChartY(2000))" x2="414" y2="@Svg(ChartY(2000))" class="chart-grid" />
+                        <text x="53" y="@Svg(ChartY(2000) + 4)" text-anchor="end" class="chart-tick">2,000</text>
+                        <line x1="62" y1="@Svg(ChartY(1000))" x2="414" y2="@Svg(ChartY(1000))" class="chart-grid" />
+                        <text x="53" y="@Svg(ChartY(1000) + 4)" text-anchor="end" class="chart-tick">1,000</text>
+
+                        @foreach (var tick in VolumeTicks)
+                        {
+                            <g>
+                                <line x1="@Svg(ChartX(tick))" y1="28" x2="@Svg(ChartX(tick))" y2="292" class="chart-grid vertical" />
+                                <text x="@Svg(ChartX(tick))" y="310" text-anchor="middle" class="chart-tick">@tick.ToString("0.00", CultureInfo.InvariantCulture)</text>
+                            </g>
+                        }
+                        <line x1="62" y1="28" x2="62" y2="292" class="chart-axis" />
+                        <line x1="62" y1="292" x2="414" y2="292" class="chart-axis" />
+                        <line x1="@Svg(ChartX(1))" y1="28" x2="@Svg(ChartX(1))" y2="292" class="bubble-line" />
+                        <path d="@CurvePath" class="curve-path" />
+                        <line x1="62" y1="@Svg(ChartY(PressurePsi))" x2="@Svg(CurrentChartX)" y2="@Svg(ChartY(PressurePsi))"
+                              class="current-guide" />
+                        <line x1="@Svg(CurrentChartX)" y1="@Svg(ChartY(PressurePsi))" x2="@Svg(CurrentChartX)" y2="292"
+                              class="current-guide" />
+                        <circle cx="@Svg(CurrentChartX)" cy="@Svg(ChartY(PressurePsi))" r="7" class="current-point" />
+                        <text x="@Svg(ChartX(1) + 7)" y="43" class="bubble-label">BUBBLE POINT</text>
+                        <text x="238" y="352" text-anchor="middle" class="chart-axis-label">Relative volume, V / Vb</text>
+                        <text x="15" y="160" text-anchor="middle" transform="rotate(-90 15 160)" class="chart-axis-label">Pressure, psi</text>
+                    </svg>
+                    <figcaption id="chart-caption">
+                        The knee marks saturation pressure. Above it the near-vertical line shows a stiff, single-phase liquid; below it, free gas makes the sample about ten times more compressible, and more so as pressure falls.
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="control-deck">
+                <label for="volume-control" class="volume-label">
+                    <span>Cell volume</span>
+                    <strong>@RelativeVolumeText <small>V / Vb</small></strong>
+                </label>
+                <input id="volume-control" type="range"
+                       min="0" max="@StepCount" step="1" @bind="_expansionStep" @bind:event="oninput"
+                       aria-valuetext="@SliderValueText" aria-describedby="volume-help" />
+                <div class="range-ends" aria-hidden="true">
+                    <span>Compressed · 5,000 psi</span>
+                    <span>Expanded · 1,000 psi</span>
+                </div>
+                <p id="volume-help" class="sr-help">Each slider step lowers the cell pressure by 10 psi; the volume follows the fluid's response.</p>
+            </div>
+
+            <div class="readings" aria-live="polite" aria-atomic="true">
+                <div class="reading pressure-reading">
+                    <span>Cell pressure</span>
+                    <strong>@PressurePsi.ToString("N0", CultureInfo.InvariantCulture)<small> psi</small></strong>
+                </div>
+                <div class="reading">
+                    <span>Saturation pressure</span>
+                    <strong>@CceExperimentModel.BubblePointPsi.ToString("N0", CultureInfo.InvariantCulture)<small> psi</small></strong>
+                </div>
+                <div class="reading">
+                    <span>Phase state</span>
+                    <strong>@PhaseLabel</strong>
+                    <small class="reading-split">Oil @LiquidVolumeText · gas @(IsTwoPhase ? GasVolumeText : "0.000") Vb</small>
+                </div>
+                <p class="reading-note">@PhaseExplanation</p>
+            </div>
+        </section>
+
+        <section class="reading-guide" aria-labelledby="guide-title">
+            <div class="guide-intro">
+                <p class="section-label">Reading the experiment</p>
+                <h3 id="guide-title">What changes—and what stays fixed.</h3>
+            </div>
+            <div class="guide-points">
+                <article>
+                    <span class="guide-mark" aria-hidden="true">T</span>
+                    <div><h4>Temperature stays constant</h4><p>The sample is held at the selected test temperature throughout the depletion path.</p></div>
+                </article>
+                <article>
+                    <span class="guide-mark" aria-hidden="true">m</span>
+                    <div><h4>Composition stays constant</h4><p>The closed cell expands without removing material, so the total mass remains in the cell.</p></div>
+                </article>
+                <article>
+                    <span class="guide-mark" aria-hidden="true">Pb</span>
+                    <div><h4>The bubble point is the turn</h4><p>At saturation pressure, the first gas phase appears. Further expansion changes the liquid and gas amounts.</p></div>
+                </article>
+            </div>
+            <p class="model-note">
+                <strong>About this demo.</strong> The curve and cell drawing are illustrative, not laboratory measurements or a thermodynamic fluid model. Real CCE results depend on sample composition, test temperature and laboratory measurements.
+            </p>
+        </section>
+    </main>
+</div>

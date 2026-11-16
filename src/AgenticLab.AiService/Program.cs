@@ -18,11 +18,12 @@ builder.WebHost.ConfigureKestrel(options => options.Limits.MinResponseDataRate =
 // OpenTelemetry, health checks, service discovery and resilience.
 builder.AddServiceDefaults();
 
+var workspace = WorkspaceOptions.From(builder.Configuration);
 builder.Services
     .AddHarnessTools()
-    .AddWorkspaceFeatures()
+    .AddWorkspaceFeatures(workspace)
     .AddVendorHarnesses()
-    .AddDemoAgents()
+    .AddDemoAgents(workspace)
     .AddConversationMemory(builder.Configuration)
     .AddFlowTracing()
     .AddDiscovery();

@@ -1,0 +1,185 @@
+.story-page {
+    --cce-ink: #172f39;
+    --cce-muted: #526a72;
+    --cce-line: var(--lab-border);
+    --cce-accent: #267c78;
+    --cce-oil: #b07a2a;
+    --cce-oil-fill: #f1d9a6;
+    --cce-oil-dot: #6b4413;
+    --cce-gas: #5b9bb5;
+    --cce-gas-fill: #eef4f7;
+    --cce-key: #a56d1a;
+    --cce-spot: #d9480f;
+    --cce-tick: .12s linear;
+    --story-ink: var(--cce-ink);
+    --story-muted: var(--cce-muted);
+    --story-line: var(--cce-line);
+    --story-accent: var(--cce-accent);
+    --story-accent-soft: #eef7f4;
+    --story-spot: var(--cce-spot);
+    --story-key: var(--cce-key);
+    --story-key-fill: #fbf2df;
+    min-height: 100vh;
+    background: var(--lab-page);
+    color: var(--cce-ink);
+    font-family: var(--lab-font-sans);
+}
+.story-page, .story-page * { box-sizing: border-box; }
+.story-main { max-width: 1320px; margin: 0 auto; padding: 36px clamp(20px, 5vw, 72px) 60px; }
+
+.intro { max-width: 860px; margin-bottom: 24px; }
+.eyebrow { margin: 0 0 8px; color: var(--cce-accent); font: 500 11px/1.5 var(--lab-font-mono); letter-spacing: .09em; text-transform: uppercase; }
+.intro h2 { margin: 0 0 14px; font: 400 clamp(32px, 4.5vw, 50px)/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+.lede { max-width: 72ch; margin: 0 0 12px; color: var(--cce-muted); font-size: 16px; line-height: 1.7; }
+.links { margin: 0; color: var(--cce-muted); font-size: 13px; }
+.links a, .model-note a { color: var(--cce-accent); text-underline-offset: 3px; }
+.links a:focus-visible, .model-note a:focus-visible { outline: var(--lab-focus-ring); outline-offset: var(--lab-focus-offset); }
+
+.story { border: 1px solid var(--cce-line); border-radius: var(--lab-radius-md); background: var(--lab-surface); overflow: hidden; }
+.honesty-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 14px 20px; list-style: none; border-bottom: 1px solid var(--cce-line); background: var(--lab-surface-muted); }
+.honesty-tags li { padding: 3px 9px; border: 1px solid var(--cce-line); border-radius: 999px; color: var(--cce-muted); font: 11px var(--lab-font-mono); }
+
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--lab-font-mono); }
+
+/* Reservoir strip: rock, sample, lab cell and the soda analogy. */
+.reservoir { max-width: 900px; margin: 10px auto 0; padding: 0 16px; }
+.rock { fill: #f6efe2; stroke: #b9a98a; }
+.grain { fill: #ddd0b6; stroke: #b9a98a; }
+.pore-oil { fill: var(--cce-oil-fill); stroke: var(--cce-oil); stroke-width: 1; }
+.pore-gas { fill: var(--cce-gas-fill); stroke: var(--cce-gas); stroke-width: 1; }
+.sample-arrow { fill: none; stroke: #8a9b94; stroke-width: 2; }
+.sample-arrow.active { stroke: var(--cce-oil); stroke-dasharray: 6 4; animation: flow 1s linear infinite; }
+.sample-head { fill: none; stroke: #8a9b94; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bottle, .mini-cell { fill: #eef3f1; stroke: #8ea19c; }
+.mini-oil { fill: var(--cce-oil-fill); }
+.soda-glass { fill: #f3f7f5; stroke: #8ea19c; }
+.soda-cap { fill: #b0412e; }
+.soda { fill: #c99a5b; opacity: .75; }
+.note { fill: var(--cce-ink); font-size: 10px; }
+
+.story-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); border-top: 1px solid var(--cce-line); margin-top: 10px; }
+figure { margin: 0; min-width: 0; }
+.cell-figure { padding: 14px 18px; border-right: 1px solid var(--cce-line); background: linear-gradient(180deg, #f8faf8, var(--lab-surface)); }
+.cell { max-width: 680px; margin: 0 auto; }
+
+.label { fill: var(--cce-muted); font-size: 10px; letter-spacing: .06em; }
+.fine { fill: var(--cce-muted); font-size: 9px; }
+.reading { fill: var(--cce-ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.reading.small { font-size: 12px; }
+.emphasis, .emphasis-text { fill: var(--cce-key); font-weight: 600; }
+.emphasis-text { font-size: 11px; }
+.gauge-face { fill: var(--lab-surface); stroke: #8ea19c; stroke-width: 2; }
+.gauge-tick { stroke: #5f7772; stroke-width: 2; }
+.gauge-number { fill: var(--cce-muted); font-size: 10px; }
+.needle { transition: transform var(--cce-tick); }
+.needle line { stroke: #b0412e; stroke-width: 3; stroke-linecap: round; }
+.needle-hub { fill: #425d5c; }
+.thermo-tube { fill: var(--lab-surface); stroke: #8ea19c; }
+.thermo-fill, .thermo-bulb { fill: #c8553d; }
+.lock rect, .seal rect { fill: #5f7772; }
+.lock path, .seal path { fill: none; stroke: #5f7772; stroke-width: 1.6; }
+.bar-track { fill: var(--lab-surface-muted); stroke: var(--cce-line); }
+.bar-oil { fill: var(--cce-oil-fill); stroke: var(--cce-oil); stroke-width: .8; }
+.bar-gas { fill: var(--cce-gas); }
+.bar-oil, .bar-gas { transition: x var(--cce-tick), width var(--cce-tick); }
+
+/* Cell: oil below, settled free gas above, with the piston on top. */
+.cell-wall { fill: url(#cce-story-glass); stroke: #8ea19c; stroke-width: 2; }
+.gas-cap { fill: var(--cce-gas-fill); }
+.oil { fill: var(--cce-oil-fill); }
+.meniscus { fill: var(--cce-oil); }
+.meniscus.hidden { opacity: 0; }
+/* Gas, oil, meniscus and piston share one timing so the free surface never leads the fluid. */
+.gas-cap, .oil, .meniscus { transition: y var(--cce-tick), height var(--cce-tick); }
+.piston { transition: transform var(--cce-tick); }
+.piston-head { fill: #758b88; stroke: #425d5c; stroke-width: 1.5; }
+.piston-rod { fill: none; stroke: #829490; stroke-width: 5; stroke-linecap: round; }
+.vb-line { stroke: #6e837c; stroke-width: 1.2; stroke-dasharray: 5 5; }
+.start-line { stroke: var(--cce-oil-dot); stroke-width: 1; }
+.phase-label { font-size: 10px; letter-spacing: .08em; }
+.gas-label { fill: #3f7d96; }
+.oil-label { fill: var(--cce-oil-dot); }
+.bracket path { fill: none; stroke: var(--cce-key); stroke-width: 1.5; }
+.leader { fill: none; stroke: #8ea19c; stroke-width: 1; stroke-dasharray: 3 3; }
+.motion-cue path { fill: none; stroke: var(--cce-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.bubble-ring { fill: rgba(255, 255, 255, .55); stroke: var(--cce-gas); stroke-width: 1.4; }
+.bubbles circle { transition: transform var(--cce-tick), opacity var(--cce-tick); }
+.molecules circle { transition: transform var(--cce-tick); }
+.oil-dot { fill: var(--cce-oil-dot); }
+.gas-dot { fill: var(--cce-gas); stroke: #3f7d96; stroke-width: .5; }
+
+.lens-back { fill: #f7faf9; }
+.lens-fill { transition: y var(--cce-tick); }
+.lens { fill: none; stroke: #425d5c; stroke-width: 3; }
+
+.key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--cce-muted); font-size: 11px; }
+.key span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; vertical-align: -1px; border: 1px solid; }
+.key-oil::before { background: var(--cce-oil-fill); border-color: var(--cce-oil) !important; }
+.key-gas::before { background: var(--cce-gas-fill); border-color: var(--cce-gas) !important; }
+.key-bubble::before { border-radius: 50%; background: #fff; border-color: var(--cce-gas) !important; }
+.key-oil-dot::before { border-radius: 50%; background: var(--cce-oil-dot); border-color: var(--cce-oil-dot) !important; width: 6px !important; height: 6px !important; }
+.key-gas-dot::before { border-radius: 50%; background: var(--cce-gas); border-color: #3f7d96 !important; width: 5px !important; height: 5px !important; }
+.key-vb::before { width: 14px !important; height: 0 !important; border: 0 !important; border-top: 1.5px dashed #6e837c !important; }
+
+.side { display: flex; flex-direction: column; min-width: 0; }
+.graph-figure { margin: 12px; padding: 12px 10px; border: 2px solid transparent; border-radius: var(--lab-radius-md); transition: border-color .3s ease, background-color .3s ease; }
+.graph-figure.focus { border-color: var(--cce-spot); border-style: dashed; background: #fff8f3; }
+.graph-figure figcaption { margin-bottom: 6px; color: var(--cce-muted); font: 10px var(--lab-font-mono); text-transform: uppercase; }
+.graph .grid { stroke: var(--cce-line); }
+.graph .axis { fill: none; stroke: #82938e; stroke-width: 1.2; }
+.graph .vb-guide { stroke: #6e837c; stroke-width: 1; stroke-dasharray: 4 4; }
+.graph .tick, .graph .axis-label { fill: var(--cce-muted); font-size: 9px; }
+.graph .emphasis-tick { fill: var(--cce-key); font-weight: 600; }
+.graph .dense { fill: var(--cce-oil-fill); stroke: var(--cce-oil); stroke-width: .8; }
+.graph .fit { fill: none; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.graph .fit.above { stroke: var(--cce-oil); }
+.graph .fit.below { stroke: #3f7d96; }
+.graph .curve { fill: none; stroke: var(--cce-accent); stroke-width: 2.5; stroke-linejoin: round; }
+.graph .point { fill: var(--cce-accent); }
+.graph .crossing line { stroke: var(--cce-key); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.graph .crossing circle { fill: none; stroke: var(--cce-key); stroke-width: 2.5; }
+.graph .live circle { fill: none; stroke: var(--cce-ink); stroke-width: 2; stroke-dasharray: 3 3; }
+
+/* The highlight: one dashed box around the part the current step talks about. */
+.spotlight { fill: none; stroke: var(--cce-spot); stroke-width: 2.5; stroke-dasharray: 8 5; pointer-events: none;
+    transition: x .4s ease, y .4s ease, width .4s ease, height .4s ease; animation: march 1.2s linear infinite; }
+
+@keyframes march { to { stroke-dashoffset: -26; } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.readings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 16px 20px; border-top: 1px solid var(--cce-line); }
+.readings > div + div { padding-left: 14px; border-left: 1px solid var(--cce-line); }
+.readings dt { margin-bottom: 4px; color: var(--cce-muted); font-size: 11px; }
+.readings dd { margin: 0; font: 17px var(--lab-font-mono); font-variant-numeric: tabular-nums; }
+.readings dd small { color: var(--cce-muted); font: 11px var(--lab-font-sans); }
+
+.glossary { margin: 34px 0 0; }
+.glossary h3 { margin: 0 0 14px; font: 400 24px Georgia, serif; }
+.glossary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; margin: 0; }
+.glossary dt { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.glossary dd { margin: 0; color: var(--cce-muted); font-size: 13px; line-height: 1.6; }
+.model-note { margin-top: 30px; color: var(--cce-muted); font-size: 12px; line-height: 1.7; }
+.model-note strong { color: var(--cce-ink); }
+
+@media (max-width: 960px) {
+    .story-grid { grid-template-columns: 1fr; }
+    .cell-figure { border-right: 0; border-bottom: 1px solid var(--cce-line); }
+    .readings { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .readings > div:nth-child(4) { padding-left: 0; border-left: 0; }
+    .glossary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .story-main { padding: 24px 14px 40px; }
+    .cell-figure, .readings { padding-inline: 12px; }
+    .readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .readings > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .readings > div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--cce-line); }
+    .glossary dl { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .story-page { --cce-tick: 0s; }
+    .sample-arrow.active, .spotlight { animation: none; }
+    .spotlight, .graph-figure { transition: none; }
+}

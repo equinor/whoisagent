@@ -259,6 +259,16 @@
     color: var(--text);
 }
 
+/* Aggregate probability of every token not listed (never zero under softmax). */
+.inf-cand.rest .inf-cand-text {
+    font-family: inherit;
+    font-style: italic;
+}
+
+.inf-cand.rest .inf-cand-fill {
+    background: color-mix(in srgb, var(--text-dim) 45%, var(--surface));
+}
+
 .inf-tok:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

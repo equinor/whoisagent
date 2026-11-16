@@ -17,14 +17,17 @@ internal static class AgentEndpoints
 
         // Lists the user-authored agents declared in a given workspace's agents/ folder so a client can offer
         // them alongside the built-in agents. Returns an empty list when the path is missing/invalid or the
-        // workspace declares no agents.
-        app.MapPost("/agents/workspace", (WorkspaceAgentsRequest request, WorkspaceAgentResolver workspaceAgents) =>
+        // workspace declares no agents. It reads a caller-supplied server path, so it needs workspace features.
+        if (app.ServiceProvider.GetRequiredService<WorkspaceOptions>().Enabled)
         {
-            using var workspace = WorkspaceScope.TryBegin(request.Workspace);
-            return workspace is null
-                ? Results.Ok(new AgentsResponse(Array.Empty<AgentInfo>(), string.Empty))
-                : Results.Ok(new AgentsResponse(workspaceAgents.ListAgents(), string.Empty));
-        });
+            app.MapPost("/agents/workspace", (WorkspaceAgentsRequest request, WorkspaceAgentResolver workspaceAgents) =>
+            {
+                using var workspace = WorkspaceScope.TryBegin(request.Workspace);
+                return workspace is null
+                    ? Results.Ok(new AgentsResponse(Array.Empty<AgentInfo>(), string.Empty))
+                    : Results.Ok(new AgentsResponse(workspaceAgents.ListAgents(), string.Empty));
+            });
+        }
 
         // Returns the effective harness (system) prompt for a given agent + vendor so a client can show the
         // active system prompt before a run. A selected vendor's harness replaces the agent's own; otherwise the

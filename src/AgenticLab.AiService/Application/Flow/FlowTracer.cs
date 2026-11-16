@@ -19,7 +19,8 @@ namespace AgenticLab.AiService.Application.Flow;
 /// <param name="skills">Discovers the active workspace's skills so their catalogue can be injected into the run.</param>
 /// <param name="instructions">Discovers the active workspace's custom instructions so their content can be injected into the run.</param>
 /// <param name="vendors">Resolves a brand/vendor key to a harness prompt that replaces the shared harness for the run.</param>
-public sealed class FlowTracer(AgentCatalog catalog, WorkspaceAgentResolver workspaceAgents, FlowControlRegistry registry, ConversationStore conversations, SkillLoader skills, InstructionLoader instructions, VendorHarnessCatalog vendors)
+/// <param name="workspaceOptions">Whether workspace features are enabled; when they are not, a supplied workspace path is ignored.</param>
+public sealed class FlowTracer(AgentCatalog catalog, WorkspaceAgentResolver workspaceAgents, FlowControlRegistry registry, ConversationStore conversations, SkillLoader skills, InstructionLoader instructions, VendorHarnessCatalog vendors, WorkspaceOptions workspaceOptions)
 {
     /// <summary>
     /// Streams the steps of running <paramref name="message"/> through the selected agent, pacing each
@@ -56,6 +57,12 @@ public sealed class FlowTracer(AgentCatalog catalog, WorkspaceAgentResolver work
             yield return Step("error", "Empty message", "The message must not be empty.");
             registry.Remove(session.Id);
             yield break;
+        }
+
+        // Without workspace features a supplied path is ignored, so no workspace scope or agent file can open.
+        if (!workspaceOptions.Enabled)
+        {
+            workspace = null;
         }
 
         // A built-in agent resolves from the catalog; an unknown name may be a user-authored agent in the

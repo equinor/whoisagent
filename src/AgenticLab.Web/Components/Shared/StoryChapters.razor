@@ -1,0 +1,56 @@
+@* Large chapter buttons, a tour progress bar and optional sub-step buttons for a guided story. *@
+<nav class="chapters" aria-label="Chapters">
+    <ol>
+        @for (var c = 0; c < Chapters.Count; c++)
+        {
+            var chapter = c;
+            var state = chapter < Current ? "done" : chapter == Current ? "current" : "";
+            <li>
+                <button type="button" class="chapter @state" aria-current="@(chapter == Current ? "step" : null)"
+                        @onclick="() => OnChapter.InvokeAsync(chapter)">
+                    <span class="chapter-number" aria-hidden="true">@(chapter + 1)</span>
+                    <span>@Chapters[chapter]</span>
+                </button>
+            </li>
+        }
+    </ol>
+    <div class="tour-progress" role="progressbar" aria-label="Tour progress" aria-valuemin="1"
+         aria-valuemax="@StepCount" aria-valuenow="@Step">
+        <span style="@($"width: {(StepCount == 0 ? 0 : Step * 100.0 / StepCount).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)}%")"></span>
+    </div>
+    @if (SubSteps is { Count: > 0 })
+    {
+        <div class="substeps" role="group" aria-label="@SubStepsLabel">
+            @for (var s = 0; s < SubSteps.Count; s++)
+            {
+                var part = s;
+                var partState = part < CurrentSubStep ? "done" : part == CurrentSubStep ? "current" : "";
+                <button type="button" class="substep @partState" aria-current="@(part == CurrentSubStep ? "step" : null)"
+                        @onclick="() => OnSubStep.InvokeAsync(part)">
+                    @SubSteps[part]
+                </button>
+            }
+        </div>
+    }
+</nav>
+
+@code {
+    /// <summary>Chapter names in tour order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Chapters { get; set; } = [];
+    /// <summary>The chapter on screen; earlier chapters are drawn as done.</summary>
+    [Parameter] public int Current { get; set; }
+    /// <summary>Invoked with the chosen chapter index.</summary>
+    [Parameter] public EventCallback<int> OnChapter { get; set; }
+    /// <summary>The one-based step on screen, for the progress bar.</summary>
+    [Parameter] public int Step { get; set; }
+    /// <summary>Total number of tour steps.</summary>
+    [Parameter] public int StepCount { get; set; }
+    /// <summary>Optional parts of the current chapter, already numbered for display.</summary>
+    [Parameter] public IReadOnlyList<string>? SubSteps { get; set; }
+    /// <summary>The part of the current chapter on screen.</summary>
+    [Parameter] public int CurrentSubStep { get; set; }
+    /// <summary>Accessible name of the sub-step group.</summary>
+    [Parameter] public string SubStepsLabel { get; set; } = "Parts of this chapter";
+    /// <summary>Invoked with the chosen sub-step index.</summary>
+    [Parameter] public EventCallback<int> OnSubStep { get; set; }
+}
